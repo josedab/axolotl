@@ -3,12 +3,16 @@
 # pylint: disable=redefined-outer-name,protected-access
 
 import os
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
 
 import pytest
 import yaml
 
-from axolotl.telemetry.manager import TelemetryManager
+from axolotl.telemetry.manager import (
+    TelemetryManager,
+    AXOLOTL_CONFIG_DIR,
+    AXOLOTL_CONFIG_PATH,
+)
 
 
 @pytest.fixture
@@ -22,6 +26,14 @@ def mock_whitelist(tmp_path):
         yaml.dump(whitelist_content, f)
 
     return str(whitelist_file)
+
+
+@pytest.fixture
+def mock_config_dir(tmp_path):
+    """Create a temporary config directory for testing"""
+    config_dir = tmp_path / ".axolotl"
+    config_dir.mkdir()
+    return config_dir
 
 
 @pytest.fixture
@@ -65,33 +77,41 @@ def test_singleton_instance(telemetry_manager_class):
         assert telemetry_manager_class.get_instance() is first
 
 
-def test_telemetry_enabled_by_default(telemetry_manager_class):
-    """Test that telemetry is enabled by default (opt-out)"""
+def test_telemetry_disabled_by_default(telemetry_manager_class):
+    """Test that telemetry is disabled by default (opt-in)"""
     with (
         patch.dict(os.environ, {"RANK": "0"}, clear=True),
-        patch("time.sleep"),
-        patch("logging.Logger.info"),
+        patch("sys.stdin.isatty", return_value=False),
+        patch("sys.stdout.isatty", return_value=False),
     ):
+        manager = telemetry_manager_class()
+        assert not manager.enabled
+
+
+def test_telemetry_enabled_with_axolotl_telemetry(telemetry_manager_class):
+    """Test that telemetry is enabled when AXOLOTL_TELEMETRY=1"""
+    with patch.dict(os.environ, {"AXOLOTL_TELEMETRY": "1", "RANK": "0"}):
         manager = telemetry_manager_class()
         assert manager.enabled
 
 
-def test_telemetry_enabled_with_explicit_opt_in(telemetry_manager_class):
-    """Test that telemetry is enabled when AXOLOTL_DO_NOT_TRACK=0"""
-    with (
-        patch.dict(os.environ, {"AXOLOTL_DO_NOT_TRACK": "0", "RANK": "0"}),
-        patch("time.sleep"),
-    ):
+def test_telemetry_disabled_with_axolotl_telemetry_zero(telemetry_manager_class):
+    """Test that telemetry is disabled when AXOLOTL_TELEMETRY=0"""
+    with patch.dict(os.environ, {"AXOLOTL_TELEMETRY": "0", "RANK": "0"}):
+        manager = telemetry_manager_class()
+        assert not manager.enabled
+
+
+def test_telemetry_enabled_with_legacy_opt_in(telemetry_manager_class):
+    """Test that telemetry is enabled when AXOLOTL_DO_NOT_TRACK=0 (legacy)"""
+    with patch.dict(os.environ, {"AXOLOTL_DO_NOT_TRACK": "0", "RANK": "0"}):
         manager = telemetry_manager_class()
         assert manager.enabled
 
 
 def test_telemetry_disabled_with_axolotl_do_not_track(telemetry_manager_class):
     """Test that telemetry is disabled when AXOLOTL_DO_NOT_TRACK=1"""
-    with (
-        patch.dict(os.environ, {"AXOLOTL_DO_NOT_TRACK": "1", "RANK": "0"}),
-        patch("time.sleep"),
-    ):
+    with patch.dict(os.environ, {"AXOLOTL_DO_NOT_TRACK": "1", "RANK": "0"}):
         manager = telemetry_manager_class()
         assert not manager.enabled
 
@@ -99,10 +119,8 @@ def test_telemetry_disabled_with_axolotl_do_not_track(telemetry_manager_class):
 def test_telemetry_disabled_with_do_not_track(telemetry_manager_class):
     """Test that telemetry is disabled when DO_NOT_TRACK=1"""
     with (
-        patch.dict(
-            os.environ, {"AXOLOTL_DO_NOT_TRACK": "0", "DO_NOT_TRACK": "1", "RANK": "0"}
-        ),
-        patch("time.sleep"),
+        patch.dict(os.environ, {"DO_NOT_TRACK": "1", "RANK": "0"}, clear=True),
+        patch("sys.stdin.isatty", return_value=False),
     ):
         manager = telemetry_manager_class()
         assert not manager.enabled
@@ -110,26 +128,157 @@ def test_telemetry_disabled_with_do_not_track(telemetry_manager_class):
 
 def test_telemetry_disabled_for_non_main_process(telemetry_manager_class):
     """Test that telemetry is disabled for non-main processes"""
+    with patch.dict(os.environ, {"AXOLOTL_TELEMETRY": "1", "RANK": "1"}):
+        manager = telemetry_manager_class()
+        assert not manager.enabled
+
+
+def test_axolotl_telemetry_takes_priority(telemetry_manager_class):
+    """Test that AXOLOTL_TELEMETRY takes priority over AXOLOTL_DO_NOT_TRACK"""
     with (
-        patch.dict(os.environ, {"AXOLOTL_DO_NOT_TRACK": "0", "RANK": "1"}),
-        patch("time.sleep"),
+        patch.dict(
+            os.environ,
+            {"AXOLOTL_TELEMETRY": "1", "AXOLOTL_DO_NOT_TRACK": "1", "RANK": "0"},
+        ),
+    ):
+        manager = telemetry_manager_class()
+        assert manager.enabled
+
+
+def test_config_file_enables_telemetry(telemetry_manager_class, tmp_path):
+    """Test that config file can enable telemetry"""
+    config_dir = tmp_path / ".axolotl"
+    config_dir.mkdir()
+    config_file = config_dir / "config.yaml"
+    config_file.write_text("telemetry: true")
+
+    with (
+        patch.dict(os.environ, {"RANK": "0"}, clear=True),
+        patch(
+            "axolotl.telemetry.manager.AXOLOTL_CONFIG_PATH",
+            config_file,
+        ),
+        patch("sys.stdin.isatty", return_value=False),
+    ):
+        manager = telemetry_manager_class()
+        assert manager.enabled
+
+
+def test_config_file_disables_telemetry(telemetry_manager_class, tmp_path):
+    """Test that config file can disable telemetry"""
+    config_dir = tmp_path / ".axolotl"
+    config_dir.mkdir()
+    config_file = config_dir / "config.yaml"
+    config_file.write_text("telemetry: false")
+
+    with (
+        patch.dict(os.environ, {"RANK": "0"}, clear=True),
+        patch(
+            "axolotl.telemetry.manager.AXOLOTL_CONFIG_PATH",
+            config_file,
+        ),
+        patch("sys.stdin.isatty", return_value=False),
     ):
         manager = telemetry_manager_class()
         assert not manager.enabled
 
 
-def test_opt_in_info_displayed(telemetry_manager_class):
-    """Test that opt-in info is displayed when telemetry is not configured"""
+def test_first_run_prompt_accepts_yes(telemetry_manager_class, tmp_path):
+    """Test that first-run prompt enables telemetry when user says yes"""
+    config_dir = tmp_path / ".axolotl"
+    config_file = config_dir / "config.yaml"
+
     with (
         patch.dict(os.environ, {"RANK": "0"}, clear=True),
-        patch("logging.Logger.warning") as mock_warning,
-        patch("time.sleep"),
+        patch(
+            "axolotl.telemetry.manager.AXOLOTL_CONFIG_PATH",
+            config_file,
+        ),
+        patch(
+            "axolotl.telemetry.manager.AXOLOTL_CONFIG_DIR",
+            config_dir,
+        ),
+        patch("sys.stdin.isatty", return_value=True),
+        patch("sys.stdout.isatty", return_value=True),
+        patch("builtins.input", return_value="y"),
+        patch("builtins.print"),
     ):
-        telemetry_manager_class()
-        assert any(
-            "Telemetry is now enabled by default" in str(call)
-            for call in mock_warning.call_args_list
-        )
+        manager = telemetry_manager_class()
+        assert manager.enabled
+        # Verify preference was saved
+        assert config_file.exists()
+        saved_config = yaml.safe_load(config_file.read_text())
+        assert saved_config["telemetry"] is True
+
+
+def test_first_run_prompt_declines_no(telemetry_manager_class, tmp_path):
+    """Test that first-run prompt disables telemetry when user says no"""
+    config_dir = tmp_path / ".axolotl"
+    config_file = config_dir / "config.yaml"
+
+    with (
+        patch.dict(os.environ, {"RANK": "0"}, clear=True),
+        patch(
+            "axolotl.telemetry.manager.AXOLOTL_CONFIG_PATH",
+            config_file,
+        ),
+        patch(
+            "axolotl.telemetry.manager.AXOLOTL_CONFIG_DIR",
+            config_dir,
+        ),
+        patch("sys.stdin.isatty", return_value=True),
+        patch("sys.stdout.isatty", return_value=True),
+        patch("builtins.input", return_value="n"),
+        patch("builtins.print"),
+    ):
+        manager = telemetry_manager_class()
+        assert not manager.enabled
+        # Verify preference was saved
+        assert config_file.exists()
+        saved_config = yaml.safe_load(config_file.read_text())
+        assert saved_config["telemetry"] is False
+
+
+def test_first_run_prompt_default_no(telemetry_manager_class, tmp_path):
+    """Test that first-run prompt defaults to no on empty input"""
+    config_dir = tmp_path / ".axolotl"
+    config_file = config_dir / "config.yaml"
+
+    with (
+        patch.dict(os.environ, {"RANK": "0"}, clear=True),
+        patch(
+            "axolotl.telemetry.manager.AXOLOTL_CONFIG_PATH",
+            config_file,
+        ),
+        patch(
+            "axolotl.telemetry.manager.AXOLOTL_CONFIG_DIR",
+            config_dir,
+        ),
+        patch("sys.stdin.isatty", return_value=True),
+        patch("sys.stdout.isatty", return_value=True),
+        patch("builtins.input", return_value=""),
+        patch("builtins.print"),
+    ):
+        manager = telemetry_manager_class()
+        assert not manager.enabled
+
+
+def test_env_var_takes_priority_over_config(telemetry_manager_class, tmp_path):
+    """Test that environment variable takes priority over config file"""
+    config_dir = tmp_path / ".axolotl"
+    config_dir.mkdir()
+    config_file = config_dir / "config.yaml"
+    config_file.write_text("telemetry: true")
+
+    with (
+        patch.dict(os.environ, {"AXOLOTL_TELEMETRY": "0", "RANK": "0"}),
+        patch(
+            "axolotl.telemetry.manager.AXOLOTL_CONFIG_PATH",
+            config_file,
+        ),
+    ):
+        manager = telemetry_manager_class()
+        assert not manager.enabled
 
 
 def test_is_whitelisted(telemetry_manager_class, mock_whitelist):

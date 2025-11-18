@@ -5,7 +5,7 @@ import importlib
 import logging
 import os
 import platform
-import time
+import sys
 import uuid
 from pathlib import Path
 from typing import Any
@@ -20,20 +20,25 @@ LOG = logging.getLogger(__name__)
 POSTHOG_HOST = "https://app.posthog.com"
 POSTHOG_WRITE_KEY = "phc_1kUR0o04oJKKTTeSsIz2Mfm5mpiVsQEf2WOlzljMD7y"
 
-OPT_OUT_WARNING_SLEEP_SECONDS = 10
-OPT_OUT_WARNING = (
-    "\nTelemetry is now enabled by default to help improve Axolotl. "
-    "If you'd like to disable it, set AXOLOTL_DO_NOT_TRACK=1 in your environment.\n\n"
-    "Telemetry data helps us understand:\n"
-    "- Which features are most used\n"
-    "- What hardware configurations to prioritize\n"
-    "- Where users encounter errors\n\n"
-    "Personally identifiable information (PII) is not collected.\n\n"
-    "To remove this warning, explicitly set AXOLOTL_DO_NOT_TRACK=0 (enable telemetry) "
-    "or AXOLOTL_DO_NOT_TRACK=1 (disable telemetry).\n\n"
-    "For details, see: https://docs.axolotl.ai/docs/telemetry.html\n\n"
-    f"Sleeping for {OPT_OUT_WARNING_SLEEP_SECONDS}s..."
+# Config file path for user preferences
+AXOLOTL_CONFIG_DIR = Path.home() / ".axolotl"
+AXOLOTL_CONFIG_PATH = AXOLOTL_CONFIG_DIR / "config.yaml"
+
+TELEMETRY_PROMPT = """
+Axolotl Telemetry
+
+Help improve Axolotl by sharing anonymous usage data.
+We collect: hardware info, model types, error rates.
+We never collect: file paths, model IDs, personal data.
+
+Learn more: https://docs.axolotl.ai/docs/telemetry.html
+
+Enable telemetry? [y/N]: """
+
+TELEMETRY_ENABLED_MESSAGE = (
+    "\nTelemetry enabled. Thank you for helping improve Axolotl!\n"
 )
+TELEMETRY_DISABLED_MESSAGE = "\nTelemetry disabled.\n"
 
 WHITELIST_PATH = str(Path(__file__).parent / "whitelist.yaml")
 
@@ -161,49 +166,125 @@ class TelemetryManager:
 
     def _check_telemetry_enabled(self) -> bool:
         """
-        Check if telemetry is enabled based on environment variables. We also check
-        whether this is the main process (for the distributed setting and to avoid
-        sending duplicate PostHog events per GPU).
+        Check if telemetry is enabled based on environment variables and config file.
+        Telemetry is disabled by default (opt-in model).
 
-        Note: This is enabled by default on an opt-out basis. Set
-        `AXOLOTL_DO_NOT_TRACK=1` to disable telemetry. For more details, see
-        https://axolotl-ai-cloud.github.io/axolotl/docs/telemetry.html.
+        Priority order:
+        1. AXOLOTL_TELEMETRY=1 enables telemetry
+        2. AXOLOTL_DO_NOT_TRACK=1 disables telemetry (legacy, for backward compatibility)
+        3. DO_NOT_TRACK=1 disables telemetry (standard env var)
+        4. Config file (~/.axolotl/config.yaml) setting
+        5. First-run prompt (if interactive terminal)
+        6. Default: disabled
+
+        For more details, see https://docs.axolotl.ai/docs/telemetry.html.
 
         Returns:
             Boolean denoting whether telemetry is enabled or not.
         """
-        # Parse relevant env vars
-        axolotl_do_not_track = os.getenv("AXOLOTL_DO_NOT_TRACK")
-        do_not_track = os.getenv("DO_NOT_TRACK")
-
-        # Default to enabled (opt-out model)
-        if axolotl_do_not_track is None or axolotl_do_not_track.lower() not in (
-            "0",
-            "1",
-            "false",
-            "true",
-        ):
-            # Print opt-out info message for main process only
-            if is_main_process():
-                LOG.warning(OPT_OUT_WARNING)
-            time.sleep(OPT_OUT_WARNING_SLEEP_SECONDS)
-
-            return True
-
         # Only rank 0 will send telemetry
         if not is_main_process():
             return False
 
-        if do_not_track is None:
-            do_not_track = "0"
+        # Check AXOLOTL_TELEMETRY env var (new opt-in)
+        axolotl_telemetry = os.getenv("AXOLOTL_TELEMETRY")
+        if axolotl_telemetry is not None:
+            return axolotl_telemetry.lower() in ("1", "true")
 
-        # Respect AXOLOTL_DO_NOT_TRACK, DO_NOT_TRACK if enabled
-        enabled = axolotl_do_not_track.lower() not in (
-            "1",
-            "true",
-        ) and do_not_track.lower() not in ("1", "true")
+        # Check legacy AXOLOTL_DO_NOT_TRACK env var (backward compatibility)
+        axolotl_do_not_track = os.getenv("AXOLOTL_DO_NOT_TRACK")
+        if axolotl_do_not_track is not None:
+            # AXOLOTL_DO_NOT_TRACK=0 means enable telemetry (explicit opt-in via legacy var)
+            # AXOLOTL_DO_NOT_TRACK=1 means disable telemetry
+            return axolotl_do_not_track.lower() in ("0", "false")
 
-        return enabled
+        # Check standard DO_NOT_TRACK env var
+        do_not_track = os.getenv("DO_NOT_TRACK")
+        if do_not_track is not None and do_not_track.lower() in ("1", "true"):
+            return False
+
+        # Check config file
+        config_preference = self._get_config_telemetry_preference()
+        if config_preference is not None:
+            return config_preference
+
+        # Prompt user if interactive terminal (first run)
+        if sys.stdin.isatty() and sys.stdout.isatty():
+            return self._prompt_telemetry_consent()
+
+        # Default: disabled (opt-in model)
+        return False
+
+    def _get_config_telemetry_preference(self) -> bool | None:
+        """
+        Read telemetry preference from config file.
+
+        Returns:
+            True if telemetry enabled, False if disabled, None if not configured.
+        """
+        if not AXOLOTL_CONFIG_PATH.exists():
+            return None
+
+        try:
+            config = yaml.safe_load(AXOLOTL_CONFIG_PATH.read_text(encoding="utf-8"))
+            if config and "telemetry" in config:
+                return bool(config["telemetry"])
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            LOG.warning(f"Error reading config file: {exc}")
+
+        return None
+
+    def _save_telemetry_preference(self, enabled: bool) -> None:
+        """
+        Save telemetry preference to config file.
+
+        Args:
+            enabled: Whether telemetry should be enabled.
+        """
+        try:
+            AXOLOTL_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+
+            # Load existing config or create new
+            config = {}
+            if AXOLOTL_CONFIG_PATH.exists():
+                existing = yaml.safe_load(
+                    AXOLOTL_CONFIG_PATH.read_text(encoding="utf-8")
+                )
+                if existing:
+                    config = existing
+
+            config["telemetry"] = enabled
+            AXOLOTL_CONFIG_PATH.write_text(
+                yaml.dump(config, default_flow_style=False), encoding="utf-8"
+            )
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            LOG.warning(f"Error saving telemetry preference: {exc}")
+
+    def _prompt_telemetry_consent(self) -> bool:
+        """
+        Prompt user for telemetry consent on first run.
+
+        Returns:
+            True if user consents to telemetry, False otherwise.
+        """
+        try:
+            print(TELEMETRY_PROMPT, end="", flush=True)
+            response = input().strip().lower()
+            enabled = response in ("y", "yes")
+
+            # Save preference for future runs
+            self._save_telemetry_preference(enabled)
+
+            if enabled:
+                print(TELEMETRY_ENABLED_MESSAGE)
+            else:
+                print(TELEMETRY_DISABLED_MESSAGE)
+
+            return enabled
+        except (EOFError, KeyboardInterrupt):
+            # Non-interactive or interrupted - default to disabled
+            print(TELEMETRY_DISABLED_MESSAGE)
+            return False
 
     def _load_whitelist(self) -> dict:
         """Load HuggingFace Hub organization whitelist"""

@@ -159,10 +159,36 @@ Contributions are welcome! Please see our [Contributing Guide](https://github.co
 
 ## 📈 Telemetry
 
-Axolotl has opt-out telemetry that helps us understand how the project is being used
-and prioritize improvements. We collect basic system information, model types, and
-error rates—never personal data or file paths. Telemetry is enabled by default. To
-disable it, set AXOLOTL_DO_NOT_TRACK=1. For more details, see our [telemetry documentation](https://docs.axolotl.ai/docs/telemetry.html).
+Axolotl includes optional telemetry to help improve the project.
+Telemetry is **disabled by default**.
+
+### Enabling Telemetry
+
+To help us improve Axolotl, consider enabling telemetry:
+
+```bash
+export AXOLOTL_TELEMETRY=1
+```
+
+Or in your config file (`~/.axolotl/config.yaml`):
+
+```yaml
+telemetry: true
+```
+
+### What We Collect
+
+- Hardware: GPU type, count, memory
+- Training: Model architecture, training method
+- Errors: Error types (not messages)
+
+### What We Don't Collect
+
+- File paths or model IDs
+- Training data or outputs
+- Personal information
+
+For more details, see our [telemetry documentation](https://docs.axolotl.ai/docs/telemetry.html).
 
 ## ❤️ Sponsors
 
