@@ -200,3 +200,32 @@ class OpenTelemetryConfig(BaseModel):
             "description": "Port for the Prometheus metrics HTTP server"
         },
     )
+
+
+class DashboardConfig(BaseModel):
+    """Dashboard configuration for real-time training observability"""
+
+    dashboard: bool | None = Field(
+        default=False,
+        json_schema_extra={
+            "description": "Enable built-in observability dashboard for real-time training metrics"
+        },
+    )
+    dashboard_host: str | None = Field(
+        default="0.0.0.0",
+        json_schema_extra={
+            "description": "Host to bind the dashboard server to"
+        },
+    )
+    dashboard_port: int | None = Field(
+        default=8080,
+        json_schema_extra={
+            "description": "Port for the dashboard HTTP server"
+        },
+    )
+    dashboard_max_history: int | None = Field(
+        default=10000,
+        json_schema_extra={
+            "description": "Maximum number of metrics to keep in history"
+        },
+    )

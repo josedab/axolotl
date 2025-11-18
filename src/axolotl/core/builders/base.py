@@ -168,6 +168,17 @@ class TrainerBuilderBase(abc.ABC):
         if telemetry_manager.enabled:
             callbacks.append(TelemetryCallback())
 
+        if self.cfg.dashboard:
+            from axolotl.dashboard.callback import DashboardCallback
+
+            callbacks.append(
+                DashboardCallback(
+                    host=self.cfg.dashboard_host or "0.0.0.0",
+                    port=self.cfg.dashboard_port or 8080,
+                    max_history=self.cfg.dashboard_max_history or 10000,
+                )
+            )
+
         return callbacks
 
     def get_post_trainer_create_callbacks(self, trainer):

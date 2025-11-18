@@ -28,6 +28,7 @@ from axolotl.utils.schemas.enums import ChatTemplate, RingAttnFunc, RLType
 from axolotl.utils.schemas.fsdp import FSDPConfig
 from axolotl.utils.schemas.integrations import (
     CometConfig,
+    DashboardConfig,
     GradioConfig,
     LISAConfig,
     MLFlowConfig,
@@ -63,6 +64,7 @@ class AxolotlInputConfig(
     MLFlowConfig,
     CometConfig,
     OpenTelemetryConfig,
+    DashboardConfig,
     LISAConfig,
     GradioConfig,
     RayConfig,

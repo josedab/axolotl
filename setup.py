@@ -172,6 +172,11 @@ extras_require = {
         "opentelemetry-exporter-prometheus",
         "prometheus-client",
     ],
+    "dashboard": [
+        "fastapi>=0.100.0",
+        "uvicorn>=0.23.0",
+        "websockets>=11.0",
+    ],
 }
 install_requires, dependency_links, extras_require_build = parse_requirements(
     extras_require
