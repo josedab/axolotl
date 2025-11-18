@@ -1,0 +1,70 @@
+name: Config Documentation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/axolotl/utils/schemas/**'
+      - 'scripts/generate_config_docs.py'
+  pull_request:
+    paths:
+      - 'src/axolotl/utils/schemas/**'
+      - 'scripts/generate_config_docs.py'
+
+jobs:
+  check-config-docs:
+    name: Check Config Docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -e .
+
+      - name: Generate config docs
+        run: python scripts/generate_config_docs.py --output docs/config-reference.md
+
+      - name: Check for changes
+        run: |
+          if git diff --exit-code docs/config-reference.md; then
+            echo "Config documentation is up to date"
+          else
+            echo "::warning::Config documentation is out of date. Please run 'python scripts/generate_config_docs.py --output docs/config-reference.md' and commit the changes."
+            git diff docs/config-reference.md
+            exit 1
+          fi
+
+  generate-json-schema:
+    name: Generate JSON Schema
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -e .
+
+      - name: Generate JSON schema
+        run: python scripts/generate_config_docs.py --format json --output docs/schema.json
+
+      - name: Upload JSON schema artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: config-schema
+          path: docs/schema.json

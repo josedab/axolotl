@@ -1,0 +1,1338 @@
+{
+  "title": "AxolotlInputConfig",
+  "type": "object",
+  "properties": {
+    "max_packed_sequence_len": {
+      "description": "",
+      "default": "None"
+    },
+    "rope_scaling": {
+      "description": "",
+      "default": "None"
+    },
+    "noisy_embedding_alpha": {
+      "description": "",
+      "default": "None"
+    },
+    "dpo_beta": {
+      "description": "",
+      "default": "None"
+    },
+    "evaluation_strategy": {
+      "description": "",
+      "default": "None"
+    },
+    "overrides_of_model_config": {
+      "description": "optional overrides to the base model configuration",
+      "default": "None"
+    },
+    "overrides_of_model_kwargs": {
+      "description": "optional overrides the base model loading from_pretrained",
+      "default": "None"
+    },
+    "type_of_model": {
+      "description": "If you want to specify the type of model to load, AutoModelForCausalLM is a good choice too",
+      "default": "None"
+    },
+    "revision_of_model": {
+      "description": "You can specify to choose a specific model revision from huggingface hub",
+      "default": "None"
+    },
+    "image_size": {
+      "description": "The size of the image to resize to. It can be an integer (resized into padded-square image) or a tuple (width, height).If not provided, we will attempt to load from preprocessor.size, otherwise, images won't be resized.",
+      "default": "None"
+    },
+    "image_resize_algorithm": {
+      "description": "The resampling algorithm to use for image resizing. Default is bilinear. Please refer to PIL.Image.Resampling for more details.",
+      "default": "None"
+    },
+    "use_ray": {
+      "description": "",
+      "default": "False"
+    },
+    "ray_run_name": {
+      "description": "",
+      "default": "None"
+    },
+    "ray_num_workers": {
+      "description": "",
+      "default": "1"
+    },
+    "resources_per_worker": {
+      "description": "",
+      "default": "factory"
+    },
+    "gradio_title": {
+      "description": "",
+      "default": "None"
+    },
+    "gradio_share": {
+      "description": "",
+      "default": "None"
+    },
+    "gradio_server_name": {
+      "description": "",
+      "default": "None"
+    },
+    "gradio_server_port": {
+      "description": "",
+      "default": "None"
+    },
+    "gradio_max_new_tokens": {
+      "description": "",
+      "default": "None"
+    },
+    "gradio_temperature": {
+      "description": "",
+      "default": "None"
+    },
+    "lisa_n_layers": {
+      "description": "the number of activate layers in LISA",
+      "default": "None"
+    },
+    "lisa_step_interval": {
+      "description": "how often to switch layers in LISA",
+      "default": "None"
+    },
+    "lisa_layers_attribute": {
+      "description": "path under the model to access the layers",
+      "default": "\"model.layers\""
+    },
+    "use_otel_metrics": {
+      "description": "Enable OpenTelemetry metrics collection and Prometheus export",
+      "default": "False"
+    },
+    "otel_metrics_host": {
+      "description": "Host to bind the OpenTelemetry metrics server to",
+      "default": "\"localhost\""
+    },
+    "otel_metrics_port": {
+      "description": "Port for the Prometheus metrics HTTP server",
+      "default": "8000"
+    },
+    "use_comet": {
+      "description": "Enable or disable Comet integration.",
+      "default": "None"
+    },
+    "comet_api_key": {
+      "description": "API key for Comet. Recommended to set via `comet login`.",
+      "default": "None"
+    },
+    "comet_workspace": {
+      "description": "Workspace name in Comet. Defaults to the user's default workspace.",
+      "default": "None"
+    },
+    "comet_project_name": {
+      "description": "Project name in Comet. Defaults to Uncategorized.",
+      "default": "None"
+    },
+    "comet_experiment_key": {
+      "description": "Identifier for the experiment. Used to append data to an existing experiment or control the key of new experiments. Default to a random key.",
+      "default": "None"
+    },
+    "comet_mode": {
+      "description": "Create a new experiment (\"create\") or log to an existing one (\"get\"). Default (\"get_or_create\") auto-selects based on configuration.",
+      "default": "None"
+    },
+    "comet_online": {
+      "description": "Set to True to log data to Comet server, or False for offline storage. Default is True.",
+      "default": "None"
+    },
+    "comet_experiment_config": {
+      "description": "Dictionary for additional configuration settings, see the doc for more details.",
+      "default": "None"
+    },
+    "use_mlflow": {
+      "description": "",
+      "default": "None"
+    },
+    "mlflow_tracking_uri": {
+      "description": "URI to mlflow",
+      "default": "None"
+    },
+    "mlflow_experiment_name": {
+      "description": "Your experiment name",
+      "default": "None"
+    },
+    "mlflow_run_name": {
+      "description": "Your run name",
+      "default": "None"
+    },
+    "hf_mlflow_log_artifacts": {
+      "description": "set to true to copy each saved checkpoint on each save to mlflow artifact registry",
+      "default": "None"
+    },
+    "use_wandb": {
+      "description": "",
+      "default": "None"
+    },
+    "wandb_name": {
+      "description": "Set the name of your wandb run",
+      "default": "None"
+    },
+    "wandb_run_id": {
+      "description": "Set the ID of your wandb run",
+      "default": "None"
+    },
+    "wandb_mode": {
+      "description": "\"offline\" to save run metadata locally and not sync to the server, \"disabled\" to turn off wandb",
+      "default": "None"
+    },
+    "wandb_project": {
+      "description": "Your wandb project name",
+      "default": "None"
+    },
+    "wandb_entity": {
+      "description": "A wandb Team name if using a Team",
+      "default": "None"
+    },
+    "wandb_watch": {
+      "description": "",
+      "default": "None"
+    },
+    "wandb_log_model": {
+      "description": "\"checkpoint\" to log model to wandb Artifacts every `save_steps` or \"end\" to log only at the end of training",
+      "default": "None"
+    },
+    "gradient_accumulation_steps": {
+      "description": "If greater than 1, backpropagation will be skipped and the gradients will be accumulated for the given number of steps.",
+      "default": "1"
+    },
+    "micro_batch_size": {
+      "description": "The number of samples to include in each batch. This is the number of samples sent to each GPU. Batch size per gpu = micro_batch_size * gradient_accumulation_steps",
+      "default": "1"
+    },
+    "batch_size": {
+      "description": "Total batch size, we do not recommended setting this manually",
+      "default": "None"
+    },
+    "eval_batch_size": {
+      "description": "per gpu micro batch size for evals, defaults to value of micro_batch_size",
+      "default": "None"
+    },
+    "auto_find_batch_size": {
+      "description": "whether to find batch size that fits in memory. Passed to underlying transformers Trainer",
+      "default": "None"
+    },
+    "train_on_inputs": {
+      "description": "Whether to mask out or include the human's prompt from the training labels",
+      "default": "False"
+    },
+    "group_by_length": {
+      "description": "Group similarly sized data to minimize padding. May be slower to start, as it must download and sort the entire dataset. Note that training loss may have an oscillating pattern with this enabled.",
+      "default": "None"
+    },
+    "learning_rate": {
+      "description": "",
+      "default": null
+    },
+    "embedding_lr": {
+      "description": "",
+      "default": "None"
+    },
+    "embedding_lr_scale": {
+      "description": "",
+      "default": "None"
+    },
+    "weight_decay": {
+      "description": "Specify weight decay",
+      "default": "0.0"
+    },
+    "optimizer": {
+      "description": "Specify optimizer",
+      "default": "\"OptimizerNames.ADAMW_TORCH_FUSED\""
+    },
+    "optim_args": {
+      "description": "Dictionary of arguments to pass to the optimizer",
+      "default": "None"
+    },
+    "optim_target_modules": {
+      "description": "The target modules to optimize, i.e. the module names that you would like to train, right now this is used only for GaLore algorithm",
+      "default": "None"
+    },
+    "torchdistx_path": {
+      "description": "Path to torch distx for optim 'adamw_anyprecision'",
+      "default": "None"
+    },
+    "lr_scheduler": {
+      "description": "",
+      "default": "\"SchedulerType.COSINE\""
+    },
+    "lr_scheduler_kwargs": {
+      "description": "Specify a scheduler and kwargs to use with the optimizer",
+      "default": "None"
+    },
+    "lr_quadratic_warmup": {
+      "description": "",
+      "default": "None"
+    },
+    "cosine_min_lr_ratio": {
+      "description": "decay lr to some percentage of the peak lr, e.g. cosine_min_lr_ratio=0.1 for 10% of peak lr",
+      "default": "None"
+    },
+    "cosine_constant_lr_ratio": {
+      "description": "freeze lr at some percentage of the step, e.g. cosine_constant_lr_ratio=0.8 means start cosine_min_lr at 80% of training step",
+      "default": "None"
+    },
+    "lr_div_factor": {
+      "description": "Learning rate div factor",
+      "default": "None"
+    },
+    "lr_groups": {
+      "description": "",
+      "default": "None"
+    },
+    "adam_epsilon": {
+      "description": "adamw hyperparams",
+      "default": "None"
+    },
+    "adam_epsilon2": {
+      "description": "only used for CAME Optimizer",
+      "default": "None"
+    },
+    "adam_beta1": {
+      "description": "adamw hyperparams",
+      "default": "None"
+    },
+    "adam_beta2": {
+      "description": "adamw hyperparams",
+      "default": "None"
+    },
+    "adam_beta3": {
+      "description": "only used for CAME Optimizer",
+      "default": "None"
+    },
+    "dion_lr": {
+      "description": "Dion Optimizer learning rate",
+      "default": "None"
+    },
+    "dion_momentum": {
+      "description": "Dion Optimizer momentum",
+      "default": "None"
+    },
+    "dion_rank_fraction": {
+      "description": "Dion Optimizer: r/d fraction for low-rank approximation. Used to compute the low-rank dimension.",
+      "default": "1.0"
+    },
+    "dion_rank_multiple_of": {
+      "description": "Dion Optimizer: Round up the low-rank dimension to a multiple of this number. This may be useful to ensure even sharding.",
+      "default": "1"
+    },
+    "max_grad_norm": {
+      "description": "Gradient clipping max norm",
+      "default": "None"
+    },
+    "num_epochs": {
+      "description": "",
+      "default": "1.0"
+    },
+    "jagged_restart_steps": {
+      "description": "how often to reset for jagged restarts",
+      "default": "None"
+    },
+    "jagged_restart_warmup_steps": {
+      "description": "how many warmup steps to take after reset for jagged restarts",
+      "default": "None"
+    },
+    "jagged_restart_anneal_steps": {
+      "description": "how many anneal steps to take before reset for jagged restarts",
+      "default": "None"
+    },
+    "relora": {
+      "description": "Whether to use ReLoRA. Use with jagged_restart_*steps options.",
+      "default": "None"
+    },
+    "relora_prune_ratio": {
+      "description": "threshold for optimizer magnitude when pruning",
+      "default": "None"
+    },
+    "relora_cpu_offload": {
+      "description": "True to perform lora weight merges on cpu during restarts, for modest gpu memory savings",
+      "default": "None"
+    },
+    "load_in_8bit": {
+      "description": "This will attempt to quantize the model down to 8 bits and use adam 8 bit optimizer",
+      "default": "False"
+    },
+    "load_in_4bit": {
+      "description": "Use bitsandbytes 4 bit",
+      "default": "False"
+    },
+    "adapter": {
+      "description": "If you want to use 'lora' or 'qlora' or leave blank to train all parameters in original model",
+      "default": "None"
+    },
+    "lora_model_dir": {
+      "description": "If you already have a lora model trained that you want to load, put that here. This means after training, if you want to test the model, you should set this to the value of `output_dir`. Note that if you merge an adapter to the base model, a new subdirectory `merged` will be created under the `output_dir`.",
+      "default": "None"
+    },
+    "lora_r": {
+      "description": "",
+      "default": "None"
+    },
+    "lora_alpha": {
+      "description": "",
+      "default": "None"
+    },
+    "lora_fan_in_fan_out": {
+      "description": "",
+      "default": "None"
+    },
+    "lora_target_modules": {
+      "description": "",
+      "default": "None"
+    },
+    "lora_target_parameters": {
+      "description": "",
+      "default": "None"
+    },
+    "lora_target_linear": {
+      "description": "If true, will target all linear modules",
+      "default": "None"
+    },
+    "lora_modules_to_save": {
+      "description": "If you added new tokens to the tokenizer, you may need to save some LoRA modules because they need to know the new tokens. For LLaMA and Mistral, you need to save `embed_tokens` and `lm_head`. It may vary for other models. `embed_tokens` converts tokens to embeddings, and `lm_head` converts embeddings to token probabilities.",
+      "default": "None"
+    },
+    "lora_dropout": {
+      "description": "",
+      "default": "0.0"
+    },
+    "peft_layers_to_transform": {
+      "description": "The layer indices to transform, otherwise, apply to all layers",
+      "default": "None"
+    },
+    "peft_layers_pattern": {
+      "description": "",
+      "default": "None"
+    },
+    "peft": {
+      "description": "",
+      "default": "None"
+    },
+    "peft_use_dora": {
+      "description": "Whether to use DoRA.",
+      "default": "None"
+    },
+    "peft_use_rslora": {
+      "description": "Whether to use RSLoRA.",
+      "default": "None"
+    },
+    "peft_layer_replication": {
+      "description": "List of layer indices to replicate.",
+      "default": "None"
+    },
+    "peft_init_lora_weights": {
+      "description": "How to initialize LoRA weights. Default to True which is MS original implementation.",
+      "default": "None"
+    },
+    "peft_trainable_token_indices": {
+      "description": "A list of token indices to fine-tune on the `embed_tokens` layer.\nOtherwise, a dict mapping an embedding layer name to its trainable token indices.\nSee https://huggingface.co/docs/peft/v0.17.0/en/developer_guides/lora#efficiently-train-tokens-alongside-lora",
+      "default": "None"
+    },
+    "qlora_sharded_model_loading": {
+      "description": "load qlora model in sharded format for FSDP using answer.ai technique.",
+      "default": "False"
+    },
+    "lora_on_cpu": {
+      "description": "Do the LoRA/PEFT loading on CPU -- this is required if the base model is so large it takes up most or all of the available GPU VRAM, e.g. during a model and LoRA merge",
+      "default": "None"
+    },
+    "gptq": {
+      "description": "Whether you are training a 4-bit GPTQ quantized model",
+      "default": "None"
+    },
+    "bnb_config_kwargs": {
+      "description": "optional overrides to the bnb 4bit quantization configuration",
+      "default": "None"
+    },
+    "loraplus_lr_ratio": {
+      "description": "loraplus learning rate ratio lr_B / lr_A. Recommended value is 2^4.",
+      "default": "None"
+    },
+    "loraplus_lr_embedding": {
+      "description": "loraplus learning rate for lora embedding layers. Default value is 1e-6.",
+      "default": "1e-06"
+    },
+    "merge_lora": {
+      "description": "",
+      "default": "None"
+    },
+    "output_dir": {
+      "description": "Where to save the full-finetuned model to",
+      "default": "\"./model-out\""
+    },
+    "hub_model_id": {
+      "description": "push checkpoints to hub",
+      "default": "None"
+    },
+    "hub_strategy": {
+      "description": "how to push checkpoints to hub",
+      "default": "None"
+    },
+    "save_safetensors": {
+      "description": "Save model as safetensors (require safetensors package). Default True",
+      "default": "True"
+    },
+    "base_model": {
+      "description": "This is the huggingface model that contains *.pt, *.safetensors, or *.bin files. This can also be a relative path to a model on disk",
+      "default": null
+    },
+    "base_model_config": {
+      "description": "If the base_model repo on hf hub doesn't include configuration .json files, You can set that here, or leave this empty to default to base_model",
+      "default": "None"
+    },
+    "cls_model_config": {
+      "description": "",
+      "default": "None"
+    },
+    "tokenizer_config": {
+      "description": "Optional tokenizer configuration path in case you want to use a different tokenizer than the one defined in the base model",
+      "default": "None"
+    },
+    "tokenizer_use_fast": {
+      "description": "use_fast option for tokenizer loading from_pretrained, default to True",
+      "default": "None"
+    },
+    "tokenizer_legacy": {
+      "description": "Whether to use the legacy tokenizer setting, defaults to True",
+      "default": "None"
+    },
+    "tokenizer_use_mistral_common": {
+      "description": "Whether to use mistral-common tokenizer. If set to True, it will use the mistral-common tokenizer.",
+      "default": "None"
+    },
+    "tokenizer_type": {
+      "description": "Corresponding tokenizer for the model AutoTokenizer is a good choice",
+      "default": "None"
+    },
+    "processor_type": {
+      "description": "transformers processor class",
+      "default": "None"
+    },
+    "tokenizer_save_jinja_files": {
+      "description": "Whether to save jinja files for tokenizer, transformers default is True",
+      "default": "True"
+    },
+    "trust_remote_code": {
+      "description": "Trust remote code for untrusted source",
+      "default": "None"
+    },
+    "experimental_skip_move_to_device": {
+      "description": "Don't move the model to the device before sharding. Set to `false` to revert to legacy behavior.",
+      "default": "True"
+    },
+    "use_kernels": {
+      "description": "Use custom kernels, e.g. MegaBlocks.",
+      "default": "None"
+    },
+    "model_quantization_config": {
+      "description": "Model loading quantization config",
+      "default": "None"
+    },
+    "model_quantization_config_kwargs": {
+      "description": "kwargs for model quantization config",
+      "default": "None"
+    },
+    "strict": {
+      "description": "Allow overwrite yml config using from cli",
+      "default": "False"
+    },
+    "resume_from_checkpoint": {
+      "description": "Resume from a specific checkpoint dir",
+      "default": "None"
+    },
+    "auto_resume_from_checkpoints": {
+      "description": "If resume_from_checkpoint isn't set and you simply want it to start where it left off. Be careful with this being turned on between different models.",
+      "default": "None"
+    },
+    "resize_token_embeddings_to_32x": {
+      "description": "Resize the model embeddings when new tokens are added to multiples of 32. This is reported to improve training speed on some models",
+      "default": "None"
+    },
+    "mean_resizing_embeddings": {
+      "description": "",
+      "default": "False"
+    },
+    "shrink_embeddings": {
+      "description": "Whether to shrink the embeddings to len(tokenizer). By default, we won't shrink.",
+      "default": "None"
+    },
+    "embeddings_skip_upcast": {
+      "description": "Don't upcast the embeddings to float32 when using PEFT. Useful for low-VRAM GPUs",
+      "default": "None"
+    },
+    "reinit_weights": {
+      "description": "Reinitialize model weights randomly instead of loading pretrained weights",
+      "default": "None"
+    },
+    "trainer_cls": {
+      "description": "module to custom trainer class to use for training",
+      "default": "None"
+    },
+    "rl": {
+      "description": "Use RL training: 'dpo', 'ipo', 'kto', 'simpo', 'orpo', 'grpo'",
+      "default": "None"
+    },
+    "trl": {
+      "description": "",
+      "default": "factory"
+    },
+    "vllm": {
+      "description": "",
+      "default": "factory"
+    },
+    "qat": {
+      "description": "",
+      "default": "None"
+    },
+    "quantization": {
+      "description": "",
+      "default": "None"
+    },
+    "reward_model": {
+      "description": "Reward modelling: `True` or `False`",
+      "default": "None"
+    },
+    "dynamic_checkpoint": {
+      "description": "Configuration for dynamic checkpointing (trigger by file or signal). Set 'enabled: true' to activate this feature.",
+      "default": "None"
+    },
+    "process_reward_model": {
+      "description": "Process reward modelling: `True` or `False`",
+      "default": "None"
+    },
+    "center_rewards_coefficient": {
+      "description": "Coefficient to incentivize the reward model to output mean-zero rewards (proposed by https://huggingface.co/papers/2312.09244, Eq. 2). Recommended value: `0.01`.",
+      "default": "None"
+    },
+    "num_labels": {
+      "description": "",
+      "default": "None"
+    },
+    "dpo_use_weighting": {
+      "description": "Whether to perform weighting in DPO trainer",
+      "default": "None"
+    },
+    "dpo_use_logits_to_keep": {
+      "description": "",
+      "default": "None"
+    },
+    "dpo_label_smoothing": {
+      "description": "",
+      "default": "None"
+    },
+    "dpo_norm_loss": {
+      "description": "",
+      "default": "None"
+    },
+    "dpo_padding_free": {
+      "description": "",
+      "default": "None"
+    },
+    "dpo_generate_during_eval": {
+      "description": "",
+      "default": "None"
+    },
+    "datasets": {
+      "description": "A list of one or more datasets to finetune the model with",
+      "default": "None"
+    },
+    "test_datasets": {
+      "description": "A list of one or more datasets to eval the model with. You can use either test_datasets, or val_set_size, but not both.",
+      "default": "None"
+    },
+    "shuffle_merged_datasets": {
+      "description": "If false, the datasets will not be shuffled and will keep their original order in `datasets`. The same applies to the `test_datasets` option and the `pretraining_dataset` option. Default is true.",
+      "default": "True"
+    },
+    "shuffle_before_merging_datasets": {
+      "description": "If true, each dataset in `datasets` will be shuffled before merging. This allows curriculum learning strategies to be applied at the dataset level. Default is false.",
+      "default": "False"
+    },
+    "dataset_prepared_path": {
+      "description": "Axolotl attempts to save the dataset as an arrow after packing the data together so subsequent training attempts load faster, relative path",
+      "default": "None"
+    },
+    "dataset_shard_num": {
+      "description": "Num shards for whole dataset",
+      "default": "None"
+    },
+    "dataset_shard_idx": {
+      "description": "Index of shard to use for whole dataset",
+      "default": "None"
+    },
+    "skip_prepare_dataset": {
+      "description": "",
+      "default": "False"
+    },
+    "num_dataset_shards_to_save": {
+      "description": "Number of shards to save the prepared dataset",
+      "default": "None"
+    },
+    "pretraining_dataset": {
+      "description": "Set to HF dataset for type: 'completion' for streaming instead of pre-tokenize",
+      "default": "None"
+    },
+    "dataset_processes": {
+      "description": "The maximum number of processes to use while preprocessing your input dataset. This defaults to `os.cpu_count()` if not set.\nFor Runpod VMs, it will default to number of vCPUs via RUNPOD_CPU_COUNT.",
+      "default": "None"
+    },
+    "dataset_num_proc": {
+      "description": "The maximum number of processes to use while preprocessing your input dataset. This defaults to `os.cpu_count()` if not set.\nFor Runpod VMs, it will default to number of vCPUs via RUNPOD_CPU_COUNT.",
+      "default": "None"
+    },
+    "dataset_exact_deduplication": {
+      "description": "Deduplicates datasets and test_datasets with identical entries",
+      "default": "None"
+    },
+    "dataset_keep_in_memory": {
+      "description": "Keep dataset in memory while preprocessing. Only needed if cached dataset is taking too much storage",
+      "default": "None"
+    },
+    "dataloader_pin_memory": {
+      "description": "",
+      "default": "None"
+    },
+    "dataloader_num_workers": {
+      "description": "",
+      "default": "None"
+    },
+    "dataloader_prefetch_factor": {
+      "description": "",
+      "default": "None"
+    },
+    "dataloader_drop_last": {
+      "description": "",
+      "default": "None"
+    },
+    "accelerator_config": {
+      "description": "",
+      "default": "None"
+    },
+    "remove_unused_columns": {
+      "description": "",
+      "default": "None"
+    },
+    "push_dataset_to_hub": {
+      "description": "Push prepared dataset to hub - repo_org/repo_name",
+      "default": "None"
+    },
+    "hf_use_auth_token": {
+      "description": "Whether to use hf `use_auth_token` for loading datasets. Useful for fetching private datasets. Required to be true when used in combination with `push_dataset_to_hub`",
+      "default": "None"
+    },
+    "device": {
+      "description": "",
+      "default": "None"
+    },
+    "device_map": {
+      "description": "Passed through to transformers when loading the model when launched without accelerate. Use `sequential` when training w/ model parallelism to limit memory",
+      "default": "None"
+    },
+    "world_size": {
+      "description": "",
+      "default": "None"
+    },
+    "local_rank": {
+      "description": "Don't mess with this, it's here for accelerate and torchrun",
+      "default": "None"
+    },
+    "ddp": {
+      "description": "",
+      "default": "None"
+    },
+    "seed": {
+      "description": "Seed for reproducibility",
+      "default": "None"
+    },
+    "ddp_timeout": {
+      "description": "Advanced DDP Arguments - timeout",
+      "default": "None"
+    },
+    "ddp_bucket_cap_mb": {
+      "description": "Advanced DDP Arguments - bucket cap in MB",
+      "default": "None"
+    },
+    "ddp_broadcast_buffers": {
+      "description": "Advanced DDP Arguments - broadcast buffers",
+      "default": "None"
+    },
+    "ddp_find_unused_parameters": {
+      "description": "",
+      "default": "None"
+    },
+    "eval_table_size": {
+      "description": "Approximate number of predictions sent to wandb depending on batch size. Enabled above 0. Default is 0",
+      "default": "None"
+    },
+    "eval_max_new_tokens": {
+      "description": "Total number of tokens generated for predictions sent to wandb. Default is 128",
+      "default": "None"
+    },
+    "do_causal_lm_eval": {
+      "description": "Whether to run causal language model evaluation for metrics in `eval_causal_lm_metrics`",
+      "default": "None"
+    },
+    "eval_causal_lm_metrics": {
+      "description": "HF evaluate metrics used during evaluation. Default is ['sacrebleu', 'comet', 'ter', 'chrf', 'perplexity']",
+      "default": "None"
+    },
+    "do_bench_eval": {
+      "description": "",
+      "default": "None"
+    },
+    "bench_dataset": {
+      "description": "",
+      "default": "None"
+    },
+    "bench_split": {
+      "description": "",
+      "default": "None"
+    },
+    "metric_for_best_model": {
+      "description": "",
+      "default": "None"
+    },
+    "greater_is_better": {
+      "description": "",
+      "default": "None"
+    },
+    "loss_watchdog_threshold": {
+      "description": "High loss value, indicating the learning has broken down (a good estimate is ~2 times the loss at the start of training)",
+      "default": "None"
+    },
+    "loss_watchdog_patience": {
+      "description": "Number of high-loss steps in a row before the trainer aborts (default: 3)",
+      "default": "None"
+    },
+    "gc_steps": {
+      "description": "Run garbage collection every `gc_steps` steps. -1 will run on epoch end and before evaluations. Default is 0 (disabled).",
+      "default": "None"
+    },
+    "bf16": {
+      "description": "Use CUDA bf16. bool or 'full' for `bf16_full_eval`, or 'auto' for automatic detection. require >=ampere",
+      "default": "\"auto\""
+    },
+    "fp16": {
+      "description": "Use CUDA fp16",
+      "default": "None"
+    },
+    "fp8": {
+      "description": "Enable FP8 mixed precision training using TorchAO. Best used in combination with torch.compile.",
+      "default": "None"
+    },
+    "fp8_enable_fsdp_float8_all_gather": {
+      "description": "Enable FSDP float8 all-gather optimization for FP8 training. Can improve training speed by 10-15% when FSDP is enabled.",
+      "default": "None"
+    },
+    "bfloat16": {
+      "description": "No AMP (automatic mixed precision) - require >=ampere",
+      "default": "None"
+    },
+    "float16": {
+      "description": "No AMP (automatic mixed precision)",
+      "default": "None"
+    },
+    "tf32": {
+      "description": "Use CUDA tf32 - require >=ampere",
+      "default": "None"
+    },
+    "float32": {
+      "description": "",
+      "default": "None"
+    },
+    "gradient_checkpointing": {
+      "description": "Whether to use gradient checkpointing. Available options are: true, false, 'offload', 'offload_disk'. https://huggingface.co/docs/transformers/v4.18.0/en/performance#gradient-checkpointing",
+      "default": "False"
+    },
+    "gradient_checkpointing_kwargs": {
+      "description": "Additional kwargs to pass to the trainer for gradient checkpointing",
+      "default": "None"
+    },
+    "activation_offloading": {
+      "description": "Whether to offload activations. Available options are: true, false, 'legacy', 'disk'.",
+      "default": "False"
+    },
+    "unfrozen_parameters": {
+      "description": "",
+      "default": "None"
+    },
+    "sequence_len": {
+      "description": "The maximum length of an input to train with, this should typically be less than 2048 as most models have a token/context limit of 2048",
+      "default": "512"
+    },
+    "excess_length_strategy": {
+      "description": "What to do when a tokenized row exceeds sequence_len. 'drop' removes the row; 'truncate' slices tensors to sequence_len. Defaults to 'drop' for backward compatibility.",
+      "default": "None"
+    },
+    "eval_sequence_len": {
+      "description": "The maximum length of an input for evaluation. If not specified, defaults to sequence_len",
+      "default": "None"
+    },
+    "min_sample_len": {
+      "description": "",
+      "default": "None"
+    },
+    "max_prompt_len": {
+      "description": "maximum prompt length for RL training",
+      "default": "None"
+    },
+    "sample_packing": {
+      "description": "Use efficient multi-packing with block diagonal attention and per sequence position_ids. Recommend set to 'true'",
+      "default": "None"
+    },
+    "sample_packing_group_size": {
+      "description": "The number of samples packed at a time. Increasing the following values helps with packing, but usually only slightly (<%1.)",
+      "default": "100000"
+    },
+    "sample_packing_bin_size": {
+      "description": "The number of samples which can be packed into one sequence. Increase if using a large sequence_len with many short samples.",
+      "default": "200"
+    },
+    "sample_packing_sequentially": {
+      "description": "Whether to pack samples sequentially",
+      "default": "None"
+    },
+    "sample_packing_mp_start_method": {
+      "description": "The multiprocessing start method to use for packing. Should be 'fork', 'spawn' or 'forkserver'",
+      "default": "None"
+    },
+    "eval_sample_packing": {
+      "description": "Set to 'false' if getting errors during eval with sample_packing on",
+      "default": "None"
+    },
+    "pad_to_sequence_len": {
+      "description": "Pad inputs so each step uses constant sized buffers. This will reduce memory fragmentation and may prevent OOMs, by re-using memory more efficiently. Defaults to True if `sample_packing` enabled",
+      "default": "None"
+    },
+    "curriculum_sampling": {
+      "description": "Whether to use sequential sampling for curriculum learning",
+      "default": "None"
+    },
+    "multipack_real_batches": {
+      "description": "",
+      "default": "None"
+    },
+    "batch_flattening": {
+      "description": "Use batch flattening for speedups when not using sample_packing",
+      "default": "None"
+    },
+    "use_pose": {
+      "description": "",
+      "default": "None"
+    },
+    "pose_split_on_token_ids": {
+      "description": "",
+      "default": "None"
+    },
+    "pose_max_context_len": {
+      "description": "",
+      "default": "None"
+    },
+    "pose_num_chunks": {
+      "description": "",
+      "default": "None"
+    },
+    "pretrain_multipack_buffer_size": {
+      "description": "",
+      "default": "None"
+    },
+    "pretrain_multipack_attn": {
+      "description": "whether to prevent cross attention for packed sequences during pretraining",
+      "default": "True"
+    },
+    "pretraining_sample_concatenation": {
+      "description": "whether to concatenate samples during pretraining",
+      "default": "None"
+    },
+    "streaming": {
+      "description": "Use streaming mode for loading datasets",
+      "default": "None"
+    },
+    "streaming_multipack_buffer_size": {
+      "description": "Buffer size for multipack streaming datasets",
+      "default": "10000"
+    },
+    "xformers_attention": {
+      "description": "Whether to use xformers attention patch https://github.com/facebookresearch/xformers",
+      "default": "None"
+    },
+    "sdp_attention": {
+      "description": "Whether to use scaled-dot-product attention https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html",
+      "default": "None"
+    },
+    "s2_attention": {
+      "description": "Shifted-sparse attention (only llama) - https://arxiv.org/pdf/2309.12307.pdf",
+      "default": "None"
+    },
+    "flex_attention": {
+      "description": "",
+      "default": "None"
+    },
+    "flex_attn_compile_kwargs": {
+      "description": "",
+      "default": "None"
+    },
+    "flash_attention": {
+      "description": "Whether to use flash attention patch https://github.com/Dao-AILab/flash-attention",
+      "default": "None"
+    },
+    "flash_attn_cross_entropy": {
+      "description": "Whether to use flash-attention cross entropy implementation - advanced use only",
+      "default": "None"
+    },
+    "flash_attn_rms_norm": {
+      "description": "Whether to use flash-attention rms norm implementation - advanced use only",
+      "default": "None"
+    },
+    "flash_attn_fuse_mlp": {
+      "description": "Whether to fuse part of the MLP into a single operation",
+      "default": "None"
+    },
+    "flash_optimum": {
+      "description": "Whether to use bettertransformers",
+      "default": "None"
+    },
+    "eager_attention": {
+      "description": "",
+      "default": "None"
+    },
+    "attn_implementation": {
+      "description": "Specify a custom attention implementation, used mostly for kernels.",
+      "default": "None"
+    },
+    "unsloth_cross_entropy_loss": {
+      "description": "",
+      "default": "None"
+    },
+    "unsloth_lora_mlp": {
+      "description": "",
+      "default": "None"
+    },
+    "unsloth_lora_qkv": {
+      "description": "",
+      "default": "None"
+    },
+    "unsloth_lora_o": {
+      "description": "",
+      "default": "None"
+    },
+    "unsloth_rms_norm": {
+      "description": "",
+      "default": "None"
+    },
+    "unsloth_rope": {
+      "description": "",
+      "default": "None"
+    },
+    "lora_mlp_kernel": {
+      "description": "Apply custom LoRA autograd functions and activation function Triton kernels for speed and memory savings. See: https://docs.axolotl.ai/docs/lora_optims.html",
+      "default": "None"
+    },
+    "lora_qkv_kernel": {
+      "description": "Apply custom LoRA autograd functions and activation function Triton kernels for speed and memory savings. See: https://docs.axolotl.ai/docs/lora_optims.html",
+      "default": "None"
+    },
+    "lora_o_kernel": {
+      "description": "Apply custom LoRA autograd functions and activation function Triton kernels for speed and memory savings. See: https://docs.axolotl.ai/docs/lora_optims.html",
+      "default": "None"
+    },
+    "chunked_cross_entropy": {
+      "description": "Whether to use chunked cross entropy loss for memory efficiency",
+      "default": "None"
+    },
+    "chunked_cross_entropy_num_chunks": {
+      "description": "Number of chunks to use for chunked cross entropy loss",
+      "default": "None"
+    },
+    "tiled_mlp": {
+      "description": "Whether to use ALST tiled mlp for memory efficient long context",
+      "default": "None"
+    },
+    "tiled_mlp_num_shards": {
+      "description": "Number of shards to use for ALST tiled mlp. If unset, it will be set based on seqlen/hidden_size",
+      "default": "None"
+    },
+    "tiled_mlp_use_original_mlp": {
+      "description": "Whether to use original mlp for ALST tiled mlp. Otherwise uses a generic MLP based on llama.",
+      "default": "True"
+    },
+    "llama4_linearized_experts": {
+      "description": "",
+      "default": "None"
+    },
+    "deepspeed": {
+      "description": "Deepspeed config path. e.g., deepspeed_configs/zero3.json",
+      "default": "None"
+    },
+    "deepcompile": {
+      "description": "Whether to use deepcompile for faster training with deepspeed",
+      "default": "None"
+    },
+    "fsdp": {
+      "description": "FSDP configuration",
+      "default": "None"
+    },
+    "fsdp_config": {
+      "description": "FSDP configuration options",
+      "default": "None"
+    },
+    "fsdp_version": {
+      "description": "FSDP version",
+      "default": "None"
+    },
+    "fsdp_final_state_dict_type": {
+      "description": "",
+      "default": "None"
+    },
+    "val_set_size": {
+      "description": "How much of the dataset to set aside as evaluation. 1 = 100%, 0.50 = 50%, etc. 0 for no eval.",
+      "default": "0.0"
+    },
+    "dp_shard_size": {
+      "description": "Number of devices to shard across. If not set, will use all available devices.",
+      "default": "None"
+    },
+    "dp_replicate_size": {
+      "description": "Number of devices to replicate across.",
+      "default": "None"
+    },
+    "sequence_parallel_degree": {
+      "description": "Deprecated: use `context_parallel_size` instead",
+      "default": "None"
+    },
+    "context_parallel_size": {
+      "description": "Set to a divisor of the number of GPUs available to split sequences into chunks of equal size. Use in long context training to prevent OOM when sequences cannot fit into a single GPU's VRAM. E.g., if 4 GPUs are available, set this value to 2 to split each sequence into two equal-sized subsequences, or set to 4 to split into four equal-sized subsequences. See https://docs.axolotl.ai/docs/sequence_parallelism.html for more details.",
+      "default": "None"
+    },
+    "heads_k_stride": {
+      "description": "Optional; strides across the key dimension. Larger values use more memory but should make training faster. Must evenly divide the number of KV heads in your model.",
+      "default": "None"
+    },
+    "ring_attn_func": {
+      "description": "One of 'varlen_llama3', 'batch_ring', 'batch_zigzag', 'batch_stripe'. Defaults to 'varlen_llama3' in the sample packing case, and 'batch_ring' in the non-sample packing case.",
+      "default": "None"
+    },
+    "tensor_parallel_size": {
+      "description": "Number of tensor parallel processes in TP group. Only supported with DeepSpeed AutoTP.",
+      "default": "None"
+    },
+    "special_tokens": {
+      "description": "Add or change special tokens. If you add tokens here, you don't need to add them to the `tokens` list.",
+      "default": "None"
+    },
+    "tokens": {
+      "description": "Add extra tokens to the tokenizer",
+      "default": "None"
+    },
+    "added_tokens_overrides": {
+      "description": "Mapping token_id to new_token_string to override reserved added_tokens in the tokenizer. Only works for tokens that are not part of the base vocab (aka are added_tokens). Can be checked if they exist in tokenizer.json added_tokens.",
+      "default": "None"
+    },
+    "torch_compile": {
+      "description": "Whether to use torch.compile and which backend to use. setting to `auto` will enable torch compile when torch>=2.6.0",
+      "default": "None"
+    },
+    "torch_compile_backend": {
+      "description": "Backend to use for torch.compile",
+      "default": "None"
+    },
+    "torch_compile_mode": {
+      "description": "",
+      "default": "None"
+    },
+    "max_steps": {
+      "description": "Maximum number of iterations to train for. It precedes num_epochs which means that if both are set, num_epochs will not be guaranteed. e.g., when 1 epoch is 1000 steps => `num_epochs: 2` and `max_steps: 100` will train for 100 steps",
+      "default": "None"
+    },
+    "warmup_steps": {
+      "description": "Number of warmup steps. Cannot use with warmup_ratio",
+      "default": "None"
+    },
+    "warmup_ratio": {
+      "description": "Warmup ratio. Cannot use with warmup_steps",
+      "default": "None"
+    },
+    "eval_steps": {
+      "description": "Leave empty to eval at each epoch, integer for every N steps. float for fraction of total steps",
+      "default": "None"
+    },
+    "evals_per_epoch": {
+      "description": "Number of times per epoch to run evals, mutually exclusive with eval_steps",
+      "default": "None"
+    },
+    "eval_strategy": {
+      "description": "Set to `no` to skip evaluation, `epoch` at end of each epoch, leave empty to infer from `eval_steps`",
+      "default": "None"
+    },
+    "save_steps": {
+      "description": "Leave empty to save at each epoch, integer for every N steps. float for fraction of total steps",
+      "default": "None"
+    },
+    "saves_per_epoch": {
+      "description": "Number of times per epoch to save a checkpoint, mutually exclusive with save_steps",
+      "default": "None"
+    },
+    "save_strategy": {
+      "description": "Set to `no` to skip checkpoint saves, `epoch` at end of each epoch, `best` when better result is achieved, leave empty to infer from `save_steps`",
+      "default": "None"
+    },
+    "save_total_limit": {
+      "description": "Checkpoints saved at a time",
+      "default": "None"
+    },
+    "save_first_step": {
+      "description": "Whether to checkpoint a model after the first step of training. Defaults to False.",
+      "default": "None"
+    },
+    "logging_steps": {
+      "description": "Logging frequency",
+      "default": "None"
+    },
+    "early_stopping_patience": {
+      "description": "Stop training after this many evaluation losses have increased in a row. https://huggingface.co/transformers/v4.2.2/_modules/transformers/trainer_callback.html#EarlyStoppingCallback",
+      "default": "None"
+    },
+    "load_best_model_at_end": {
+      "description": "",
+      "default": "False"
+    },
+    "save_only_model": {
+      "description": "Save only the model weights, skipping the optimizer. Using this means you can't resume from checkpoints.",
+      "default": "False"
+    },
+    "use_tensorboard": {
+      "description": "Use tensorboard for logging",
+      "default": "None"
+    },
+    "profiler_steps": {
+      "description": "Enable the pytorch profiler to capture the first N steps of training to the output_dir. see https://pytorch.org/blog/understanding-gpu-memory-1/ for more information. Snapshots can be visualized @ https://pytorch.org/memory_viz",
+      "default": "None"
+    },
+    "profiler_steps_start": {
+      "description": "Which step to start the profiler at. Useful for only capturing a few steps mid-run.",
+      "default": "0"
+    },
+    "include_tokens_per_second": {
+      "description": "bool of whether to report tokens per second at the end of training. This is not supported with pre-training datasets.",
+      "default": "None"
+    },
+    "include_tkps": {
+      "description": "bool of whether to report tokens per second per-gpu during training by measuring throughput of non-padding tokens.",
+      "default": "True"
+    },
+    "neftune_noise_alpha": {
+      "description": "NEFT https://arxiv.org/abs/2310.05914, set this to a number (paper default is 5) to add noise to embeddings. Currently only supported on Llama and Mistral",
+      "default": "None"
+    },
+    "orpo_alpha": {
+      "description": "Parameter controlling the relative ratio loss weight in the ORPO loss. Passed to `beta` in `ORPOConfig` due to trl mapping.",
+      "default": "None"
+    },
+    "rpo_alpha": {
+      "description": "Weighting of NLL term in loss from RPO paper",
+      "default": "None"
+    },
+    "simpo_gamma": {
+      "description": "Target reward margin for the SimPO loss",
+      "default": "None"
+    },
+    "cpo_alpha": {
+      "description": "Weight of the BC regularizer",
+      "default": "None"
+    },
+    "kto_desirable_weight": {
+      "description": "Factor for desirable loss term in KTO loss",
+      "default": "None"
+    },
+    "kto_undesirable_weight": {
+      "description": "Factor for undesirable loss term in KTO loss",
+      "default": "None"
+    },
+    "rl_beta": {
+      "description": "The beta parameter for the RL training",
+      "default": "None"
+    },
+    "max_memory": {
+      "description": "Defines the max memory usage per gpu on the system. Passed through to transformers when loading the model.",
+      "default": "None"
+    },
+    "gpu_memory_limit": {
+      "description": "Limit the memory for all available GPUs to this amount (if an integer, expressed in gigabytes); default: unset",
+      "default": "None"
+    },
+    "low_cpu_mem_usage": {
+      "description": "Whether to use low_cpu_mem_usage",
+      "default": "None"
+    },
+    "chat_template": {
+      "description": "The name of the chat template to use for training, following values are supported: tokenizer_default: Uses the chat template that is available in the tokenizer_config.json. If the chat template is not available in the tokenizer, it will raise an error. This is the default value. alpaca/inst/chatml/gemma/cohere/llama3/phi_3/deepseek_v2/jamba: These chat templates are available in the axolotl codebase at src/axolotl/utils/chat_templates.py. tokenizer_default_fallback_*: where * is the name of the chat template to fallback to. E.g. tokenizer_default_fallback_chatml. This is useful when the chat template is not available in the tokenizer. jinja: Uses a custom jinja template for the chat template. The custom jinja template should be provided in the chat_template_jinja field. The selected chat template will be saved to the tokenizer_config.json for easier inferencing",
+      "default": "None"
+    },
+    "chat_template_jinja": {
+      "description": "Custom jinja template or path to jinja file for chat template. This will be only used if chat_template is set to `jinja` or `null` (in which case chat_template is automatically set to `jinja`). Default is null.",
+      "default": "None"
+    },
+    "chat_template_kwargs": {
+      "description": "Additional kwargs to pass to the chat template. This is useful for customizing the chat template. For example, you can pass `thinking=False` to add a generation prompt to the chat template.",
+      "default": "None"
+    },
+    "eot_tokens": {
+      "description": "Custom EOT (End-of-Turn) tokens to mask/unmask during training. These tokens mark the boundaries between conversation turns. For example: ['/INST', '</s>', '[/SYSTEM_PROMPT]']. If not specified, defaults to just the model's eos_token. This is useful for templates that use multiple delimiter tokens.",
+      "default": "None"
+    },
+    "default_system_message": {
+      "description": "Changes the default system message. Currently only supports chatml.",
+      "default": "None"
+    },
+    "fix_untrained_tokens": {
+      "description": "Token index or indices to adjust embedding weights to the mean of the other tokens. This is useful when the model has untrained embeddings.",
+      "default": "None"
+    },
+    "is_preprocess": {
+      "description": "",
+      "default": "None"
+    },
+    "preprocess_iterable": {
+      "description": "",
+      "default": "None"
+    },
+    "total_num_tokens": {
+      "description": "Total number of tokens - internal use",
+      "default": "None"
+    },
+    "total_supervised_tokens": {
+      "description": "",
+      "default": "None"
+    },
+    "sample_packing_eff_est": {
+      "description": "You can set these packing optimizations AFTER starting a training at least once. The trainer will provide recommended values for these values.",
+      "default": "None"
+    },
+    "axolotl_config_path": {
+      "description": "",
+      "default": "None"
+    },
+    "is_falcon_derived_model": {
+      "description": "Internal use only - Used to identify which the model is based on",
+      "default": "None"
+    },
+    "is_llama_derived_model": {
+      "description": "Internal use only - Used to identify which the model is based on",
+      "default": "None"
+    },
+    "is_mistral_derived_model": {
+      "description": "Internal use only - Used to identify which the model is based on. Please note that if you set this to true, `padding_side` will be set to 'left' by default",
+      "default": "None"
+    },
+    "is_qwen_derived_model": {
+      "description": "Internal use only - Used to identify which the model is based on",
+      "default": "None"
+    },
+    "plugins": {
+      "description": "Add plugins to extend the pipeline. See `src/axolotl/integrations` for the available plugins or doc below for more details. https://docs.axolotl.ai/docs/custom_integrations.html",
+      "default": "None"
+    }
+  }
+}
