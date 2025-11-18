@@ -201,6 +201,41 @@ class AttentionValidationMixin:
             )
         return data
 
+    @model_validator(mode="before")
+    @classmethod
+    def check_attention_backend(cls, data):
+        """Validate attention_backend configuration."""
+        backend = data.get("attention_backend")
+        if backend is not None:
+            valid_backends = [
+                "flash_attention_2",
+                "flex_attention",
+                "xformers",
+                "eager",
+                "auto",
+            ]
+            if backend not in valid_backends:
+                raise ValueError(
+                    f"Invalid attention_backend: {backend}. "
+                    f"Must be one of: {', '.join(valid_backends)}"
+                )
+
+            # Warn if both attention_backend and legacy flags are set
+            legacy_flags = [
+                "flash_attention",
+                "flex_attention",
+                "sdp_attention",
+                "xformers_attention",
+                "eager_attention",
+            ]
+            set_flags = [f for f in legacy_flags if data.get(f)]
+            if set_flags:
+                LOG.warning(
+                    f"Both attention_backend and legacy flags ({', '.join(set_flags)}) are set. "
+                    f"attention_backend will take precedence."
+                )
+        return data
+
 
 class TrainingValidationMixin:
     """Validation methods related to training configuration."""

@@ -610,6 +610,22 @@ class AxolotlInputConfig(
         },
     )
 
+    attention_backend: str | None = Field(
+        default=None,
+        json_schema_extra={
+            "description": "Unified attention backend selection. Options: 'flash_attention_2', 'flex_attention', 'xformers', 'eager', 'auto'. "
+            "When set to 'auto', the best available backend will be selected automatically. "
+            "This provides a cleaner interface than the individual flash_attention/sdp_attention/etc. flags."
+        },
+    )
+    use_legacy_attention_patches: bool | None = Field(
+        default=None,
+        json_schema_extra={
+            "description": "Use legacy monkeypatch-based attention instead of the unified backend system. "
+            "Set to true if you encounter issues with the new backend system."
+        },
+    )
+
     unsloth_cross_entropy_loss: bool | None = None
     unsloth_lora_mlp: bool | None = None
     unsloth_lora_qkv: bool | None = None

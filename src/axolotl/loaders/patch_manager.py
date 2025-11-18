@@ -6,6 +6,7 @@ Applies pre- and post-model load patches for various fixes and optimizations.
 import importlib.util
 import os
 from functools import cached_property
+from typing import Optional
 
 import addict
 import transformers
@@ -21,6 +22,86 @@ from axolotl.utils.logging import get_logger
 
 LOG = get_logger(__name__)
 PLUGIN_MANAGER = PluginManager.get_instance()
+
+
+def _get_attention_backend(cfg):
+    """Get the attention backend based on configuration.
+
+    Args:
+        cfg: Configuration dictionary.
+
+    Returns:
+        AttentionBackend instance or None if using legacy patches.
+    """
+    # Import here to avoid circular imports
+    from axolotl.backends import BackendRegistry
+    from axolotl.backends.base import BackendNotAvailableError, BackendNotFoundError
+
+    # Check if using legacy patches
+    if cfg.use_legacy_attention_patches:
+        return None
+
+    # If attention_backend is specified, use it
+    if cfg.attention_backend:
+        backend_name = cfg.attention_backend
+        if backend_name == "auto":
+            model_type = getattr(cfg, "model_config_type", "")
+            return BackendRegistry.get_best_available(model_type)
+
+        try:
+            return BackendRegistry.get(backend_name)
+        except (BackendNotFoundError, BackendNotAvailableError) as e:
+            LOG.warning(f"Could not get backend '{backend_name}': {e}. Falling back to legacy patches.")
+            return None
+
+    # Map legacy config options to backend
+    if cfg.flash_attention:
+        try:
+            return BackendRegistry.get("flash_attention_2")
+        except (BackendNotFoundError, BackendNotAvailableError):
+            LOG.debug("Flash attention not available, will use legacy patches")
+            return None
+    elif cfg.flex_attention:
+        try:
+            return BackendRegistry.get("flex_attention")
+        except (BackendNotFoundError, BackendNotAvailableError):
+            return None
+    elif cfg.xformers_attention:
+        try:
+            return BackendRegistry.get("xformers")
+        except (BackendNotFoundError, BackendNotAvailableError):
+            return None
+    elif cfg.sdp_attention:
+        try:
+            return BackendRegistry.get("flex_attention")  # SDPA maps to flex
+        except (BackendNotFoundError, BackendNotAvailableError):
+            return None
+    elif cfg.eager_attention:
+        try:
+            return BackendRegistry.get("eager")
+        except (BackendNotFoundError, BackendNotAvailableError):
+            return None
+
+    return None
+
+
+def _get_model_adapter(cfg):
+    """Get the model adapter based on configuration.
+
+    Args:
+        cfg: Configuration dictionary.
+
+    Returns:
+        ModelAdapter instance or None.
+    """
+    # Import here to avoid circular imports
+    from axolotl.backends.adapters import AdapterRegistry
+
+    model_type = getattr(cfg, "model_config_type", "")
+    if not model_type:
+        return None
+
+    return AdapterRegistry.get_for_model(model_type)
 
 
 class PatchManager:
@@ -42,11 +123,52 @@ class PatchManager:
         self.cfg = cfg
         self.model_config = model_config
         self.inference = inference
+        self._backend = None
+        self._adapter = None
+        self._backend_initialized = False
 
     @cached_property
     def has_flash_attn(self) -> bool:
         """Check if flash attention is installed."""
         return importlib.util.find_spec("flash_attn") is not None
+
+    @cached_property
+    def attention_backend(self):
+        """Get the attention backend for this configuration."""
+        return _get_attention_backend(self.cfg)
+
+    @cached_property
+    def model_adapter(self):
+        """Get the model adapter for this configuration."""
+        return _get_model_adapter(self.cfg)
+
+    def apply_backend_patches(self, model: PreTrainedModel):
+        """Apply attention backend patches to the model.
+
+        This is a new unified method for applying attention optimizations
+        through the backend abstraction layer.
+
+        Args:
+            model: The model to patch.
+        """
+        backend = self.attention_backend
+        adapter = self.model_adapter
+
+        if backend is None:
+            LOG.debug("No attention backend configured, using legacy patches")
+            return
+
+        if adapter is None:
+            LOG.debug("No model adapter found, using legacy patches")
+            return
+
+        # Apply patches through the adapter
+        try:
+            adapter.patch_attention(model, backend)
+            LOG.info(f"Applied {backend.name} attention backend via {adapter.__class__.__name__}")
+        except Exception as e:  # pylint: disable=broad-exception-caught
+            LOG.warning(f"Failed to apply backend patches: {e}. Falling back to legacy patches.")
+            # Don't re-raise - allow legacy patches to apply
 
     def apply_pre_model_load_patches(self):
         """Apply pre-model load patches based on config."""
@@ -93,6 +215,10 @@ class PatchManager:
 
     def apply_post_model_load_patches(self, model: PreTrainedModel):
         """Apply patches that require the model instance."""
+        # Apply new backend-based patches first
+        self.apply_backend_patches(model)
+
+        # Apply legacy patches (these will be skipped if backend patches succeeded)
         self._apply_llama_flash_attn_patches(model)
         self._apply_unsloth_patches(model)
         self._apply_lora_kernel_patch(model)
