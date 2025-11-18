@@ -39,9 +39,12 @@ RUN python3 -m pip install --upgrade pip && pip3 install -U packaging==23.2 setu
     python3 -m pip install --no-cache-dir -U torch==${PYTORCH_VERSION}+cu${CUDA} torchvision --extra-index-url https://download.pytorch.org/whl/cu$CUDA && \
     python3 -m pip cache purge
 
+# Git dependencies pinned to specific commits for reproducibility (2025-11-18)
+# causal_conv1d: v1.5.4 -> 547dee6bab0dbe5c5954d7b8f0c813a0d5ff97c8
+# mamba_ssm: main -> 35e927b20fd674f0b30a799a6408b7aac6ffe642
 RUN if [ "$CUDA" != "130" ] ; then \
-        CAUSAL_CONV1D_FORCE_CXX11_ABI=TRUE CAUSAL_CONV1D_FORCE_BUILD=TRUE python3 -m pip install --no-cache-dir "causal_conv1d @ git+https://github.com/Dao-AILab/causal-conv1d.git@v1.5.4"; \
-        python3 -m pip install --no-cache-dir "mamba_ssm @ git+https://github.com/state-spaces/mamba.git@main"; \
+        CAUSAL_CONV1D_FORCE_CXX11_ABI=TRUE CAUSAL_CONV1D_FORCE_BUILD=TRUE python3 -m pip install --no-cache-dir "causal_conv1d @ git+https://github.com/Dao-AILab/causal-conv1d.git@547dee6bab0dbe5c5954d7b8f0c813a0d5ff97c8"; \
+        python3 -m pip install --no-cache-dir "mamba_ssm @ git+https://github.com/state-spaces/mamba.git@35e927b20fd674f0b30a799a6408b7aac6ffe642"; \
         python3 -m pip cache purge; \
     fi
 
