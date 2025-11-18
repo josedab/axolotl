@@ -1,0 +1,95 @@
+%%{init: {'theme': 'base'}}%%
+classDiagram
+    class TrainerBuilderBase {
+        <<abstract>>
+        +cfg: DictDefault
+        +model: PreTrainedModel
+        +tokenizer: Tokenizer
+        +train_dataset
+        +eval_dataset
+        +build(total_steps) Trainer
+        +get_callbacks() list
+    }
+
+    class HFCausalTrainerBuilder {
+        +build(total_steps) AxolotlTrainer
+        -_create_training_args()
+        -_create_data_collator()
+    }
+
+    class HFRLTrainerBuilder {
+        +model_ref: PreTrainedModel
+        +build(total_steps) Trainer
+        -_create_rl_training_args()
+    }
+
+    class AxolotlTrainer {
+        +train()
+        +evaluate()
+        +save_model()
+    }
+
+    class PackingMixin {
+        +_get_train_sampler()
+        +_create_multipack_sampler()
+    }
+
+    class OptimizerMixin {
+        +create_optimizer()
+        +create_scheduler()
+    }
+
+    class DistributedParallelMixin {
+        +_wrap_model()
+        +_save_fsdp_model()
+    }
+
+    class PromptTokenizingStrategy {
+        <<abstract>>
+        +prompter
+        +tokenizer
+        +tokenize_prompt(prompt) dict
+        #_tokenize(text) BatchEncoding
+    }
+
+    class AlpacaPromptTokenizer {
+        +tokenize_prompt(prompt) dict
+    }
+
+    class ChatTemplateStrategy {
+        +tokenize_prompt(prompt) dict
+        -_create_turn_labels()
+    }
+
+    class BasePlugin {
+        <<abstract>>
+        +register(cfg)
+        +pre_model_load(cfg)
+        +post_model_load(cfg, model)
+        +post_trainer_create(cfg, trainer)
+        +add_callbacks_pre_trainer()
+    }
+
+    class CutCrossEntropyPlugin {
+        +post_model_load(cfg, model)
+    }
+
+    class LigerPlugin {
+        +post_model_load(cfg, model)
+    }
+
+    TrainerBuilderBase <|-- HFCausalTrainerBuilder
+    TrainerBuilderBase <|-- HFRLTrainerBuilder
+
+    HFCausalTrainerBuilder ..> AxolotlTrainer : creates
+    HFRLTrainerBuilder ..> AxolotlTrainer : creates
+
+    AxolotlTrainer --|> PackingMixin
+    AxolotlTrainer --|> OptimizerMixin
+    AxolotlTrainer --|> DistributedParallelMixin
+
+    PromptTokenizingStrategy <|-- AlpacaPromptTokenizer
+    PromptTokenizingStrategy <|-- ChatTemplateStrategy
+
+    BasePlugin <|-- CutCrossEntropyPlugin
+    BasePlugin <|-- LigerPlugin

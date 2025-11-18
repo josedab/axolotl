@@ -1,0 +1,87 @@
+%%{init: {'theme': 'base'}}%%
+flowchart TD
+    CONFIG[/"YAML Configuration"/]
+
+    subgraph LOAD["Configuration Loading"]
+        YAML_LOAD[Load YAML]
+        NORMALIZE[Normalize params]
+        VALIDATE[Pydantic validation]
+        DETECT[Auto-detect model type]
+    end
+
+    subgraph MODEL["Model Loading"]
+        PRE_PATCH[Apply pre-load patches]
+        INIT_MODEL[Initialize model]
+        POST_PATCH[Apply post-load patches]
+        LOAD_ADAPTER[Load adapter<br/>LoRA/QLoRA]
+    end
+
+    subgraph DATA["Dataset Preparation"]
+        LOAD_DS[Load datasets]
+        SELECT_STRAT[Select tokenization strategy]
+        TOKENIZE[Tokenize prompts]
+        PACK[Pack samples<br/>optional]
+        SPLIT[Train/eval split]
+    end
+
+    subgraph BUILD["Trainer Construction"]
+        ARGS[Create TrainingArguments]
+        COLLATOR[Create data collator]
+        CALLBACKS[Add callbacks]
+        BUILD_TRAINER[Build AxolotlTrainer]
+    end
+
+    subgraph TRAIN["Training Execution"]
+        LOOP[Training loop]
+        CHECKPOINT[Checkpointing]
+        LOG[Logging & metrics]
+    end
+
+    subgraph SAVE["Model Saving"]
+        CONSOLIDATE[Consolidate distributed state]
+        SAVE_MODEL[Save model weights]
+        SAVE_TOK[Save tokenizer]
+        MERGE[Merge LoRA<br/>optional]
+    end
+
+    CONFIG --> YAML_LOAD
+    YAML_LOAD --> NORMALIZE
+    NORMALIZE --> VALIDATE
+    VALIDATE --> DETECT
+
+    DETECT --> PRE_PATCH
+    PRE_PATCH --> INIT_MODEL
+    INIT_MODEL --> POST_PATCH
+    POST_PATCH --> LOAD_ADAPTER
+
+    DETECT --> LOAD_DS
+    LOAD_DS --> SELECT_STRAT
+    SELECT_STRAT --> TOKENIZE
+    TOKENIZE --> PACK
+    PACK --> SPLIT
+
+    LOAD_ADAPTER --> ARGS
+    SPLIT --> ARGS
+    ARGS --> COLLATOR
+    COLLATOR --> CALLBACKS
+    CALLBACKS --> BUILD_TRAINER
+
+    BUILD_TRAINER --> LOOP
+    LOOP --> CHECKPOINT
+    LOOP --> LOG
+
+    LOOP --> CONSOLIDATE
+    CONSOLIDATE --> SAVE_MODEL
+    SAVE_MODEL --> SAVE_TOK
+    SAVE_TOK --> MERGE
+
+    MERGE --> OUTPUT[/"Trained Model"/]
+
+    style CONFIG fill:#e1f5fe
+    style OUTPUT fill:#c8e6c9
+    style LOAD fill:#f3e5f5
+    style MODEL fill:#fff3e0
+    style DATA fill:#e8f5e9
+    style BUILD fill:#fce4ec
+    style TRAIN fill:#e0f7fa
+    style SAVE fill:#f1f8e9

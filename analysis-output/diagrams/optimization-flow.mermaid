@@ -1,0 +1,70 @@
+%%{init: {'theme': 'base'}}%%
+flowchart LR
+    subgraph INPUT["Input"]
+        BATCH[Batch of<br/>sequences]
+    end
+
+    subgraph ATTENTION["Attention Optimizations"]
+        FA2[Flash Attention 2<br/>2-3x faster]
+        FLEX[Flex Attention<br/>PyTorch native]
+        XFORM[xFormers<br/>Memory efficient]
+    end
+
+    subgraph MEMORY["Memory Optimizations"]
+        GRAD_CKPT[Gradient<br/>Checkpointing<br/>-40% VRAM]
+        CHUNK_CE[Chunked<br/>Cross-Entropy<br/>4-8x reduction]
+        OFFLOAD[CPU/Disk<br/>Offloading]
+    end
+
+    subgraph QUANTIZATION["Quantization"]
+        BNB_4[4-bit<br/>QLoRA]
+        BNB_8[8-bit<br/>LoRA]
+        QAT[QAT<br/>FP4/FP8]
+    end
+
+    subgraph DISTRIBUTED["Distributed Training"]
+        FSDP[FSDP v1/v2<br/>Sharded params]
+        DS[DeepSpeed<br/>ZeRO-1/2/3]
+        TP[Tensor<br/>Parallel]
+        SP[Sequence<br/>Parallel]
+    end
+
+    subgraph EFFICIENCY["Efficiency"]
+        PACK[Sample Packing<br/>+30% throughput]
+        FUSED[Fused Kernels<br/>LoRA, SwiGLU]
+    end
+
+    BATCH --> FA2
+    BATCH --> FLEX
+    BATCH --> XFORM
+
+    FA2 --> GRAD_CKPT
+    FLEX --> GRAD_CKPT
+    XFORM --> GRAD_CKPT
+
+    GRAD_CKPT --> CHUNK_CE
+    CHUNK_CE --> OFFLOAD
+
+    OFFLOAD --> BNB_4
+    OFFLOAD --> BNB_8
+    OFFLOAD --> QAT
+
+    BNB_4 --> FSDP
+    BNB_8 --> FSDP
+    QAT --> DS
+
+    FSDP --> TP
+    DS --> TP
+    TP --> SP
+
+    SP --> PACK
+    PACK --> FUSED
+
+    FUSED --> OUTPUT[Optimized<br/>Training]
+
+    style ATTENTION fill:#e3f2fd
+    style MEMORY fill:#f3e5f5
+    style QUANTIZATION fill:#fff3e0
+    style DISTRIBUTED fill:#e8f5e9
+    style EFFICIENCY fill:#fce4ec
+    style OUTPUT fill:#c8e6c9

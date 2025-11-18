@@ -1,0 +1,273 @@
+================================================================================
+                    AXOLOTL TEST FILE INVENTORY
+================================================================================
+
+ROOT LEVEL UNIT TESTS (40+ files in /tests/)
+================================================================================
+test_chunked_xentropy.py              - Chunked cross entropy loss testing
+test_data.py                          - Data encoding and preprocessing
+test_datasets.py                      - Dataset loading and preparation (487 LOC)
+test_dict.py                          - DictDefault configuration utilities
+test_exact_deduplication.py           - Data deduplication logic (429 LOC)
+test_expand_mask.py                   - Mask expansion utilities
+test_freeze.py                        - Layer freezing functionality
+test_loaders.py                       - Model and tokenizer loading
+test_logging_config_file_capture.py   - Logging configuration
+test_lora.py                          - LoRA adaptation
+test_normalize_config.py              - Config normalization and validation
+test_opentelemetry_callback.py        - OpenTelemetry metrics callback
+test_packed_batch_sampler.py          - Packed batch sampling
+test_packed_dataset.py                - Packed dataset handling
+test_packed_pretraining.py            - Pretraining with packing
+test_perplexity.py                    - Perplexity calculation
+test_prompt_tokenizers.py             - Prompt tokenization strategies
+test_prompters.py                     - Prompt template builders
+test_schedulers.py                    - Learning rate scheduling
+test_streaming.py                     - Streaming data configuration (9,194 LOC)
+test_tokenizers.py                    - Tokenizer functionality
+test_train.py                         - Training utilities
+test_utils_tee.py                     - Utility output handling
+test_validation_dataset.py            - Dataset validation (367 LOC)
+
+
+CLI TESTS (5 files in /tests/cli/)
+================================================================================
+test_cli_base.py                      - Base CLI functionality
+test_cli_train.py                     - Training CLI command
+test_cli_preprocess.py                - Data preprocessing CLI
+test_cli_merge_lora.py                - LoRA merging CLI
+test_cli_inference.py                 - Inference CLI
+
+
+CORE TESTS (1 file in /tests/core/)
+================================================================================
+test_builders.py                      - Model and config builders (601 LOC)
+
+
+INTEGRATION TESTS (3 files in /tests/integrations/)
+================================================================================
+test_diffusion.py                     - Diffusion model integration (10,482 LOC)
+test_diffusion_callback.py            - Diffusion callback integration
+test_liger.py                         - Liger library integration
+
+
+UTILITY TESTS (3 files in /tests/utils/)
+================================================================================
+test_grpo_rw_fnc.py                   - GRPO reward function utilities
+test_import_helper.py                 - Import helper utilities
+test_train.py                         - Training utilities
+
+
+CALLBACK TESTS (1 file in /tests/utils/callbacks/)
+================================================================================
+test_dynamic_checkpoint.py            - Dynamic checkpointing (389 LOC)
+
+
+TELEMETRY TESTS (4 files in /tests/telemetry/)
+================================================================================
+test_callbacks.py                     - Telemetry callback (373 LOC)
+test_errors.py                        - Error tracking
+test_manager.py                       - Telemetry manager
+test_runtime_metrics.py               - Runtime metrics tracking
+
+
+MONKEYPATCH TESTS (8 files in /tests/monkeypatch/)
+================================================================================
+test_llama_attn_hijack_flash.py       - Llama flash attention patching
+test_mistral_tokenizer_patch.py       - Mistral tokenizer patching
+test_pixtral_flash_attention_patch.py - Pixtral flash attention patching
+test_qwen3_next_modeling_patch.py     - Qwen3 modeling patching
+test_trainer_accelerator_args.py      - Trainer accelerator patching
+test_trainer_context_parallel_patch.py- Context parallel patching
+test_trainer_loss_calc.py             - Loss calculation patching
+test_voxtral_modeling_patch.py        - Voxtral modeling patching
+
+
+PATCHED VALIDATION TESTS (1 file in /tests/patched/)
+================================================================================
+test_validation.py                    - Comprehensive config validation (1,705 LOC)
+
+
+PROMPT STRATEGY TESTS (16+ files in /tests/prompt_strategies/)
+================================================================================
+test_alpaca.py                        - Alpaca prompt format testing
+test_chat_template_ds_schema_unification.py - Template schema unification
+test_chat_template_utils.py           - Template utility functions
+test_chat_templates.py                - Core chat template formatting (561 LOC)
+test_chat_templates_advanced.py       - Advanced template features (1,430 LOC)
+test_chat_templates_mistral.py        - Mistral-specific templates (851 LOC)
+test_chat_templates_thinking.py       - Reasoning prompt formats
+test_chat_templates_tool_call_string_arguments.py - Tool calling (505 LOC)
+test_dpo_chat_templates.py            - DPO-specific templates
+test_dpo_chatml.py                    - ChatML DPO formatting
+test_jinja_template_analyzer.py       - Template analysis
+test_raw_io.py                        - Raw input/output handling
+test_stepwise.py                      - Step-wise prompt handling
+
+
+END-TO-END TESTS - SINGLE GPU (35+ files in /tests/e2e/)
+================================================================================
+Model-Specific E2E Tests:
+  test_llama.py                       - Llama models
+  test_mistral.py                     - Mistral models
+  test_falcon.py                      - Falcon models
+  test_phi.py                         - Phi models
+  test_qwen.py                        - Qwen models
+  test_mixtral.py                     - Mixtral models
+  test_mamba.py                       - Mamba models
+  test_gemma2.py                      - Gemma-2 models
+  test_gemma3_text.py                 - Gemma-3 text models
+  test_deepseekv3.py                  - DeepSeek-V3 models
+
+Training Approach Tests:
+  test_dpo.py                         - Direct Preference Optimization (13,975 LOC)
+  test_quantization.py                - Quantization testing (397 LOC)
+  test_lora_llama.py                  - LoRA fine-tuning
+
+Special Feature Tests:
+  test_llama_vision.py                - Vision model capabilities
+  test_llama_pretrain.py              - Pretraining approach
+  test_embeddings_lr.py               - Embedding layer learning rates
+  test_activation_offloading.py       - Activation offloading
+  test_qat.py                         - Quantization-aware training
+
+Infrastructure Tests:
+  test_schedulers.py                  - Learning rate schedulers
+  test_preprocess.py                  - Data preprocessing
+  test_profiler.py                    - Model profiling
+  test_streaming.py                   - Streaming data handling
+  test_save_first_step.py             - First step checkpointing
+  test_evaluate.py                    - Evaluation configuration
+  test_process_reward_model_smollm2.py- Reward model processing
+  test_reward_model_smollm2.py        - Reward model training
+  test_load_model.py                  - Model loading
+  test_optimizers.py                  - Optimizer configuration
+  test_packing_loss.py                - Packing loss calculation
+  test_tokenizer.py                   - Tokenizer handling
+  test_imports.py                     - Import validation
+
+
+END-TO-END TESTS - MULTI-GPU (9 files in /tests/e2e/multigpu/)
+================================================================================
+Distributed Training Tests:
+  test_llama.py                       - Llama multi-GPU training (930 LOC)
+  test_fsdp1.py                       - FSDP v1 distributed training (480 LOC)
+  test_fsdp2.py                       - FSDP v2 distributed training (17,009 LOC)
+  test_fp8_fsdp2.py                   - FP8 with FSDP2
+
+Specialized Distributed Tests:
+  test_tp.py                          - Tensor Parallel training
+  test_ray.py                         - Ray distributed training
+  test_locking.py                     - Distributed locking mechanisms
+  test_eval.py                        - Distributed evaluation
+  test_gemma3.py                      - Gemma-3 multi-GPU
+
+Specialized Training (solo subdirectory):
+  solo/test_flex.py                   - Flex attention distributed training
+  solo/test_grpo.py                   - GRPO distributed training (456 LOC)
+
+Patched Distributed Tests:
+  patched/test_sp.py                  - Sequence Parallel distributed
+
+
+KERNEL/OPTIMIZATION TESTS (4 files in /tests/e2e/kernels/)
+================================================================================
+test_lora.py                          - LoRA kernel optimization (551 LOC)
+test_quantize.py                      - Quantization kernels
+test_geglu.py                         - GEGLU activation kernels
+test_swiglu.py                        - SwiGLU activation kernels
+
+
+E2E PATCHED TESTS (1 file in /tests/e2e/patched/)
+================================================================================
+lora_kernels/test_lora_kernel_patching.py - LoRA kernel patching (576 LOC)
+
+
+INTEGRATION TESTS - E2E (1 file in /tests/e2e/integrations/)
+================================================================================
+(Currently empty, for future integration test expansion)
+
+
+FIXTURE CONFIGURATION FILES
+================================================================================
+conftest.py                           - Main pytest configuration (588 LOC)
+  - Session-scoped model/dataset downloads
+  - Function-scoped tokenizer and dataset fixtures
+  - Torch manual seed setup
+  - Monkeypatch cleanup
+  - Telemetry disable fixture
+
+prompt_strategies/conftest.py         - Prompt strategy fixtures (12,449 LOC)
+  - Dataset fixtures (assistant, sharegpt, basic, toolcalling formats)
+  - Chat template fixtures
+  - Jinja template analysis fixtures
+
+constants.py                          - Test constants
+hf_offline_utils.py                   - HuggingFace offline testing utilities
+tests/e2e/utils.py                    - E2E test helper functions
+
+
+SUMMARY STATISTICS
+================================================================================
+Total Test Files:                     172
+Total Test Code Lines:                27,855+
+Total Fixtures Downloaded:            30+
+Total Chat Template Formats:           16+
+Total Supported Model Architectures:   13+
+
+
+DIRECTORY STRUCTURE
+================================================================================
+/tests/
+  ├── conftest.py (588 LOC)
+  ├── constants.py
+  ├── hf_offline_utils.py
+  ├── __init__.py
+  ├── [40+ unit test files]
+  ├── cli/ (5 test files)
+  ├── core/ (1 test file)
+  ├── integrations/ (3 test files)
+  ├── utils/ (3 test files + callbacks/)
+  ├── telemetry/ (4 test files)
+  ├── monkeypatch/ (8 test files)
+  ├── patched/ (1 validation file)
+  ├── prompt_strategies/ (16+ test files, 1 conftest.py)
+  ├── fixtures/ (data fixtures)
+  ├── e2e/ (35+ test files)
+  │   ├── [model-specific tests]
+  │   ├── multigpu/ (9 test files + solo/ + patched/)
+  │   ├── kernels/ (4 test files)
+  │   ├── integrations/
+  │   ├── patched/ (1 test file)
+  │   ├── solo/ (test directory, deprecated?)
+  │   └── utils.py
+
+
+KEY TEST DEPENDENCIES
+================================================================================
+Testing Frameworks:
+  - pytest (primary)
+  - unittest (secondary)
+  - unittest.mock (MagicMock, patch)
+
+ML/Model Libraries:
+  - torch
+  - transformers
+  - datasets
+  - huggingface_hub
+  - peft (LoRA)
+  - bitsandbytes (quantization)
+
+Utilities:
+  - tbparse (TensorBoard parsing)
+  - packaging (version checking)
+
+Custom Utilities:
+  - axolotl.utils.config
+  - axolotl.utils.dict (DictDefault)
+  - axolotl.loaders
+  - axolotl.train
+
+================================================================================
+End of Test File Inventory
+================================================================================

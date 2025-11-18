@@ -1,0 +1,77 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e1f5fe', 'secondaryColor': '#f3e5f5'}}}%%
+graph TB
+    subgraph CLI["CLI Layer"]
+        CLI_MAIN[cli/main.py<br/>Click commands]
+        CLI_TRAIN[cli/train.py<br/>Training command]
+        CLI_PREPROCESS[cli/preprocess.py<br/>Preprocessing]
+    end
+
+    subgraph ORCH["Orchestration Layer"]
+        TRAIN[train.py<br/>Training orchestration]
+        EVAL[evaluate.py<br/>Evaluation]
+    end
+
+    subgraph BUILDER["Builder Layer"]
+        BUILDER_BASE[TrainerBuilderBase<br/>Abstract builder]
+        BUILDER_CAUSAL[HFCausalTrainerBuilder<br/>SFT training]
+        BUILDER_RL[HFRLTrainerBuilder<br/>DPO/ORPO/KTO]
+    end
+
+    subgraph TRAINER["Trainer Layer"]
+        TRAINER_BASE[AxolotlTrainer<br/>7 Mixins]
+        MIXIN_PACK[PackingMixin]
+        MIXIN_OPT[OptimizerMixin]
+        MIXIN_DIST[DistributedMixin]
+    end
+
+    subgraph LOADER["Loader Layer"]
+        MODEL_LOADER[ModelLoader<br/>Model loading facade]
+        PATCH_MGR[PatchManager<br/>60+ optimizations]
+        ADAPTER[load_adapter<br/>LoRA/QLoRA/DoRA]
+    end
+
+    subgraph DATA["Data Layer"]
+        DATASETS[prepare_datasets<br/>Dataset loading]
+        STRATEGIES[PromptStrategies<br/>48+ formats]
+        TOKENIZERS[Tokenization]
+    end
+
+    subgraph INFRA["Infrastructure Layer"]
+        PLUGINS[PluginManager<br/>Extension hooks]
+        TELEMETRY[TelemetryManager<br/>Usage analytics]
+        MONKEYPATCH[monkeypatch/<br/>Performance patches]
+    end
+
+    CLI_MAIN --> CLI_TRAIN
+    CLI_TRAIN --> TRAIN
+
+    TRAIN --> MODEL_LOADER
+    TRAIN --> DATASETS
+    TRAIN --> BUILDER_BASE
+
+    MODEL_LOADER --> PATCH_MGR
+    MODEL_LOADER --> ADAPTER
+    PATCH_MGR --> MONKEYPATCH
+
+    DATASETS --> STRATEGIES
+    STRATEGIES --> TOKENIZERS
+
+    BUILDER_BASE --> BUILDER_CAUSAL
+    BUILDER_BASE --> BUILDER_RL
+    BUILDER_CAUSAL --> TRAINER_BASE
+    BUILDER_RL --> TRAINER_BASE
+
+    TRAINER_BASE --> MIXIN_PACK
+    TRAINER_BASE --> MIXIN_OPT
+    TRAINER_BASE --> MIXIN_DIST
+
+    PLUGINS --> TRAIN
+    TELEMETRY --> TRAIN
+
+    style CLI fill:#e3f2fd
+    style ORCH fill:#f3e5f5
+    style BUILDER fill:#e8f5e9
+    style TRAINER fill:#fff3e0
+    style LOADER fill:#fce4ec
+    style DATA fill:#f1f8e9
+    style INFRA fill:#e0f7fa
