@@ -25,6 +25,7 @@ from axolotl.cli.utils import (
     generate_config_files,
     launch_training,
 )
+from axolotl.cli.presets import presets
 from axolotl.integrations.lm_eval.cli import lm_eval
 from axolotl.utils import set_pytorch_cuda_alloc_conf
 from axolotl.utils.logging import get_logger
@@ -340,6 +341,7 @@ def delinearize_llama4(model: str, output: str):
 
 
 cli.add_command(lm_eval)
+cli.add_command(presets)
 
 
 def main():

@@ -14,6 +14,7 @@ import yaml
 from transformers.utils import is_torch_bf16_gpu_available
 
 from axolotl.integrations.base import PluginManager
+from axolotl.presets.loader import apply_preset_to_config
 from axolotl.telemetry.errors import send_errors
 from axolotl.telemetry.manager import TelemetryManager
 from axolotl.utils.comet_ import setup_comet_env_vars
@@ -22,6 +23,7 @@ from axolotl.utils.config import (
     normalize_config,
     validate_config,
 )
+from axolotl.utils.detection.auto_configure import auto_configure, apply_smart_defaults
 from axolotl.utils.dict import DictDefault
 from axolotl.utils.logging import get_logger
 from axolotl.utils.mlflow_ import setup_mlflow_env_vars
@@ -204,6 +206,20 @@ def load_cfg(
 
     TELEMETRY_MANAGER.send_event(event_type="config-loaded", properties=cfg)
 
+    # Apply preset configuration if specified
+    if cfg.get("preset") or cfg.get("extends"):
+        LOG.info("Applying preset configuration...")
+        try:
+            preset_applied = apply_preset_to_config(cfg.to_dict() if hasattr(cfg, 'to_dict') else dict(cfg))
+            # Preserve axolotl_config_path
+            config_path = cfg.get("axolotl_config_path")
+            cfg = DictDefault(preset_applied)
+            if config_path:
+                cfg.axolotl_config_path = config_path
+        except ValueError as e:
+            LOG.error(f"Failed to apply preset: {e}")
+            raise
+
     # If there are any options passed in the cli, if it is something that seems valid
     # from the yaml, then overwrite the value
     cfg_keys = cfg.keys()
@@ -214,6 +230,21 @@ def load_cfg(
                 cfg[key] = bool(value)
             else:
                 cfg[key] = value
+
+    # Apply auto-detection for model type, tokenizer, etc.
+    if cfg.get("base_model"):
+        cfg_dict = cfg.to_dict() if hasattr(cfg, 'to_dict') else dict(cfg)
+        auto_configured = auto_configure(cfg_dict)
+        for key, value in auto_configured.items():
+            if key not in cfg or cfg[key] is None:
+                cfg[key] = value
+
+    # Apply smart defaults based on model and hardware
+    cfg_dict = cfg.to_dict() if hasattr(cfg, 'to_dict') else dict(cfg)
+    smart_defaults = apply_smart_defaults(cfg_dict)
+    for key, value in smart_defaults.items():
+        if key not in cfg or cfg[key] is None:
+            cfg[key] = value
 
     try:
         device_props = torch.cuda.get_device_properties("cuda")

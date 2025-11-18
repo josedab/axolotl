@@ -80,6 +80,18 @@ class AxolotlInputConfig(
         default=False,
         json_schema_extra={"description": "Allow overwrite yml config using from cli"},
     )
+    preset: str | None = Field(
+        default=None,
+        json_schema_extra={
+            "description": "Name of a preset configuration to use as base (e.g., qlora-default, dpo)"
+        },
+    )
+    extends: str | None = Field(
+        default=None,
+        json_schema_extra={
+            "description": "Name of a preset to extend/inherit from"
+        },
+    )
     resume_from_checkpoint: str | None = Field(
         default=None,
         json_schema_extra={"description": "Resume from a specific checkpoint dir"},

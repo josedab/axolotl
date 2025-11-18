@@ -1,0 +1,14 @@
+name: dpo
+description: Direct Preference Optimization with QLoRA
+extends: qlora-default
+
+# RL configuration
+rl: dpo
+rl_beta: 0.1
+
+# DPO-specific settings
+remove_unused_columns: false
+
+# Adjusted training settings for preference optimization
+learning_rate: 5.0e-5
+num_epochs: 1

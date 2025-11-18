@@ -1,0 +1,13 @@
+name: sft-chat
+description: Supervised fine-tuning for chat models with QLoRA
+extends: qlora-default
+
+# Chat-specific defaults
+chat_template: chatml
+
+# Adjusted for chat training
+datasets:
+  - type: chat_template
+
+# NEFTune for better chat responses
+neftune_noise_alpha: 5

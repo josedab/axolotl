@@ -1,0 +1,14 @@
+name: orpo
+description: Odds Ratio Preference Optimization with QLoRA
+extends: qlora-default
+
+# RL configuration
+rl: orpo
+orpo_alpha: 0.1
+
+# ORPO-specific settings
+remove_unused_columns: false
+
+# Adjusted training settings for preference optimization
+learning_rate: 8.0e-6
+num_epochs: 1

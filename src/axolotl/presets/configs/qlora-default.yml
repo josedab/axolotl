@@ -1,0 +1,32 @@
+name: qlora-default
+description: Standard QLoRA configuration for fine-tuning with 4-bit quantization
+
+# Adapter configuration
+adapter: qlora
+load_in_4bit: true
+
+# LoRA parameters
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_linear: true
+
+# Precision and optimization
+bf16: auto
+gradient_checkpointing: true
+flash_attention: true
+sample_packing: true
+
+# Optimizer settings
+optimizer: adamw_bnb_8bit
+lr_scheduler: cosine
+learning_rate: 0.0002
+warmup_ratio: 0.1
+
+# Training settings
+num_epochs: 3
+micro_batch_size: 2
+gradient_accumulation_steps: 4
+
+# Evaluation
+eval_sample_packing: false
