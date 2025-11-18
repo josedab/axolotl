@@ -1,0 +1,18 @@
+# pip-audit ignorelist for known false positives or accepted risks
+# Review this file quarterly and remove expired entries
+#
+# Format:
+#   - id: VULN-ID
+#     reason: "Explanation of why this is ignored"
+#     expires: YYYY-MM-DD  # Optional expiration date for review
+#
+# Example:
+#   - id: PYSEC-2023-12345
+#     reason: "Not applicable - we don't use the affected functionality"
+#     expires: 2025-06-01
+
+ignored: []
+  # Add entries here as needed:
+  # - id: PYSEC-2023-XXXX
+  #   reason: "Not applicable to our use case"
+  #   expires: 2025-06-01

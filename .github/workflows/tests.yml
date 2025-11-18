@@ -46,6 +46,77 @@ jobs:
         env:
           SKIP: no-commit-to-branch
 
+  security:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    if: ${{ !github.event.pull_request.draft }}
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install pip-audit
+          pip install -e .
+
+      - name: Run vulnerability scan
+        run: |
+          pip-audit --strict --desc on
+
+      - name: Generate SARIF output
+        if: always()
+        run: |
+          pip-audit --format sarif --output pip-audit-results.sarif || true
+
+      - name: Upload SARIF to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: pip-audit-results.sarif
+          category: pip-audit
+
+      - name: Check for high/critical severity vulnerabilities
+        run: |
+          pip-audit --format json > audit-results.json || true
+          python -c "
+          import json
+          import sys
+
+          with open('audit-results.json') as f:
+              data = json.load(f)
+
+          high_severity_vulns = []
+          for dep in data.get('dependencies', []):
+              for vuln in dep.get('vulns', []):
+                  # Check if it has fix versions (actionable) and is a CVE
+                  if vuln.get('fix_versions'):
+                      aliases = vuln.get('aliases', [])
+                      if any(alias.startswith('CVE') for alias in aliases):
+                          high_severity_vulns.append({
+                              'package': dep.get('name'),
+                              'version': dep.get('version'),
+                              'id': vuln.get('id'),
+                              'aliases': aliases
+                          })
+
+          if high_severity_vulns:
+              print('Found high-severity vulnerabilities with available fixes:')
+              for v in high_severity_vulns:
+                  print(f\"  - {v['package']} {v['version']}: {v['id']} ({', '.join(v['aliases'])})\")
+              sys.exit(1)
+          else:
+              print('No high-severity vulnerabilities with available fixes found.')
+          "
+
   pytest:
     name: PyTest
     runs-on: ubuntu-latest

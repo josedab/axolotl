@@ -33,3 +33,10 @@ repos:
             '--ini',
             '.bandit',
         ]
+# Optional: Uncomment to enable local vulnerability scanning
+# Note: This hook is slower and requires pip-audit to be installed
+# -   repo: https://github.com/pypa/pip-audit
+#     rev: v2.7.0
+#     hooks:
+#     -   id: pip-audit
+#         args: ["--disable-pip"]
